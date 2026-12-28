@@ -1,0 +1,906 @@
+schema_version: 1
+defaults:
+  licence: CC0-1.0
+  source: procedural:renders/scripts/build_props.py
+  author: loosepin313/3d-printing-models contributors
+  units: m
+  forward_axis: +Y
+props:
+- id: studio_cyclorama
+  name: Seamless studio cyclorama
+  category: studio
+  tags:
+  - studio
+  - backdrop
+  - clean
+  - cyclorama
+  - sweep
+  description: White curved infinity sweep backdrop with floor and back wall.
+  files:
+  - path: studio_cyclorama.glb
+    format: glb
+  bounds:
+    min_m:
+    - -4.0
+    - -3.58
+    - 0.0
+    max_m:
+    - 4.0
+    - 3.58
+    - 3.2
+    size_m:
+    - 8.0
+    - 7.16
+    - 3.2
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.0
+    scale: 1.0
+  materials:
+  - plaster_paint
+- id: studio_pedestal
+  name: Round studio plinth
+  category: studio
+  tags:
+  - studio
+  - plinth
+  - pedestal
+  - clean
+  description: Low round display plinth with a soft chamfer.
+  files:
+  - path: studio_pedestal.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.2395
+    - -0.2395
+    - 0.0
+    max_m:
+    - 0.2395
+    - 0.2395
+    - 0.06
+    size_m:
+    - 0.479
+    - 0.479
+    - 0.06
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.26
+    scale: 1.0
+  materials:
+  - plaster_paint
+- id: studio_softbox
+  name: Softbox light panel
+  category: studio
+  tags:
+  - studio
+  - light
+  - softbox
+  - clean
+  description: Rectangular softbox panel on a light stand.
+  files:
+  - path: studio_softbox.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.43
+    - -0.25
+    - 0.0
+    max_m:
+    - 0.43
+    - 0.25
+    - 1.73
+    size_m:
+    - 0.86
+    - 0.5
+    - 1.73
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.35
+    scale: 1.0
+  materials:
+  - plastic_matte
+  - metal_brushed
+- id: server_rack
+  name: Open 12U server rack
+  category: homelab
+  tags:
+  - homelab
+  - rack
+  - server
+  - pc
+  - storage
+  - electronics
+  description: Open-frame 12U rack with four posts, base rails and two shelves.
+  files:
+  - path: server_rack.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.3
+    - -0.3
+    - 0.0
+    max_m:
+    - 0.3
+    - 0.3
+    - 0.72
+    size_m:
+    - 0.6
+    - 0.6
+    - 0.72
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.36
+    scale: 1.0
+  materials:
+  - metal_painted
+  - metal_brushed
+- id: pc_case
+  name: Mid-tower PC case
+  category: homelab
+  tags:
+  - homelab
+  - pc
+  - computer
+  - desktop
+  - office
+  - electronics
+  description: Simple mid-tower desktop case with a perforated front panel and feet.
+  files:
+  - path: pc_case.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.11
+    - -0.2415
+    - 0.0
+    max_m:
+    - 0.11
+    - 0.2415
+    - 0.46
+    size_m:
+    - 0.22
+    - 0.483
+    - 0.46
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.26
+    scale: 1.0
+  materials:
+  - metal_painted
+  - plastic_matte
+- id: cable_tray
+  name: Under-desk cable tray
+  category: homelab
+  tags:
+  - homelab
+  - cable
+  - tray
+  - tidy
+  - desk
+  - office
+  description: Vented steel cable tray with a small bundle of tidy cables.
+  files:
+  - path: cable_tray.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.505
+    - -0.09
+    - 0.0
+    max_m:
+    - 0.505
+    - 0.09
+    - 0.06
+    size_m:
+    - 1.01
+    - 0.18
+    - 0.06
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.4
+    scale: 1.0
+  materials:
+  - metal_brushed
+  - rubber
+- id: desk
+  name: Timber office desk
+  category: furniture
+  tags:
+  - desk
+  - furniture
+  - office
+  - home_office
+  - timber
+  description: Spotted gum timber desk with powder-coated steel legs.
+  files:
+  - path: desk.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.75
+    - -0.36
+    - 0.0
+    max_m:
+    - 0.75
+    - 0.36
+    - 0.74
+    size_m:
+    - 1.5
+    - 0.72
+    - 0.74
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.55
+    scale: 1.0
+  materials:
+  - wood
+  - metal_painted
+- id: monitor
+  name: 27 inch monitor
+  category: furniture
+  tags:
+  - monitor
+  - display
+  - screen
+  - office
+  - desk
+  - pc
+  - homelab
+  description: 27 inch flat-panel monitor on a slim stand showing a terminal screen.
+  files:
+  - path: monitor.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.31
+    - -0.09
+    - 0.0
+    max_m:
+    - 0.31
+    - 0.09
+    - 0.45
+    size_m:
+    - 0.62
+    - 0.18
+    - 0.45
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.28
+    scale: 1.0
+  materials:
+  - plastic_matte
+  - emissive
+- id: plant
+  name: Potted indoor plant
+  category: decor
+  tags:
+  - plant
+  - decor
+  - indoor
+  - pot
+  - life
+  - home_office
+  - loungeroom
+  description: Ceramic pot with a broad-leaf indoor plant.
+  files:
+  - path: plant.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.1775
+    - -0.1608
+    - 0.0
+    max_m:
+    - 0.1775
+    - 0.1608
+    - 0.7415
+    size_m:
+    - 0.355
+    - 0.3215
+    - 0.7415
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.24
+    scale: 1.0
+  materials:
+  - plaster_paint
+  - leaves
+- id: shelf
+  name: Steel storage shelf
+  category: furniture
+  tags:
+  - shelf
+  - storage
+  - garage
+  - laundry
+  - utility
+  - furniture
+  description: Four-tier galvanised steel shelf unit.
+  files:
+  - path: shelf.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.45
+    - -0.2
+    - 0.0
+    max_m:
+    - 0.45
+    - 0.2
+    - 1.5
+    size_m:
+    - 0.9
+    - 0.4
+    - 1.5
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.42
+    scale: 1.0
+  materials:
+  - metal_brushed
+- id: workbench
+  name: Timber workbench
+  category: furniture
+  tags:
+  - workbench
+  - bench
+  - timber
+  - garage
+  - workshop
+  - lifelike
+  description: Heavy timber workbench with a lower shelf.
+  files:
+  - path: workbench.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.9
+    - -0.35
+    - 0.0
+    max_m:
+    - 0.9
+    - 0.35
+    - 0.88
+    size_m:
+    - 1.8
+    - 0.7
+    - 0.88
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.6
+    scale: 1.0
+  materials:
+  - wood
+- id: wall_shelf
+  name: Wall-mounted hook shelf
+  category: furniture
+  tags:
+  - shelf
+  - wall
+  - hook
+  - entry
+  - garage
+  - household
+  - wall_mount
+  description: Wall-mounted board with hooks and a top ledge, mounted on the +Y wall.
+  files:
+  - path: wall_shelf.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.45
+    - -0.12
+    - -0.035
+    max_m:
+    - 0.45
+    - 0.0
+    - 0.1375
+    size_m:
+    - 0.9
+    - 0.12
+    - 0.1725
+  placement:
+    default_z: 1.3
+    wall_mount: true
+    collision_radius_m: 0.3
+    scale: 1.0
+  materials:
+  - wood
+  - metal_brushed
+- id: outdoor_table
+  name: Outdoor timber table
+  category: outdoor
+  tags:
+  - outdoor
+  - table
+  - deck
+  - backyard
+  - entertaining
+  - bbq
+  description: Weathered timber outdoor dining table.
+  files:
+  - path: outdoor_table.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.85
+    - -0.45
+    - 0.0
+    max_m:
+    - 0.85
+    - 0.45
+    - 0.75
+    size_m:
+    - 1.7
+    - 0.9
+    - 0.75
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.6
+    scale: 1.0
+  materials:
+  - wood
+- id: outdoor_chair
+  name: Outdoor slat chair
+  category: outdoor
+  tags:
+  - outdoor
+  - chair
+  - deck
+  - backyard
+  - seating
+  - entertaining
+  description: Timber and steel outdoor chair with slatted seat and back.
+  files:
+  - path: outdoor_chair.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.25
+    - -0.23
+    - 0.0
+    max_m:
+    - 0.25
+    - 0.23
+    - 0.85
+    size_m:
+    - 0.5
+    - 0.46
+    - 0.85
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.3
+    scale: 1.0
+  materials:
+  - wood
+  - metal_painted
+- id: drone
+  name: Quadcopter drone
+  category: outdoor
+  tags:
+  - outdoor
+  - drone
+  - quadcopter
+  - tech
+  - park
+  - racetrack
+  description: Small quadcopter drone sitting on landing skids.
+  files:
+  - path: drone.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.27
+    - -0.27
+    - 0.0
+    max_m:
+    - 0.27
+    - 0.27
+    - 0.093
+    size_m:
+    - 0.54
+    - 0.54
+    - 0.093
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.24
+    scale: 1.0
+  materials:
+  - plastic_matte
+  - metal_brushed
+- id: planter_box
+  name: Corrugated raised planter box
+  category: outdoor
+  tags:
+  - outdoor
+  - planter
+  - garden
+  - yard
+  - garden_shed
+  - backyard
+  - corrugated
+  description: Corrugated Colorbond raised garden bed with soil and seedlings.
+  files:
+  - path: planter_box.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.5
+    - -0.22
+    - 0.0
+    max_m:
+    - 0.5
+    - 0.22
+    - 0.4695
+    size_m:
+    - 1.0
+    - 0.44
+    - 0.4695
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.36
+    scale: 1.0
+  materials:
+  - metal_painted
+  - soil
+  - leaves
+- id: hills_hoist
+  name: Hills hoist rotary clothesline
+  category: outdoor
+  tags:
+  - outdoor
+  - hills_hoist
+  - clothesline
+  - backyard
+  - australiana
+  - laundry
+  description: Rotary clothesline with four arms, line wires and a central mast.
+  files:
+  - path: hills_hoist.glb
+    format: glb
+  bounds:
+    min_m:
+    - -1.0147
+    - -1.0147
+    - 0.0
+    max_m:
+    - 1.0147
+    - 1.0147
+    - 1.9
+    size_m:
+    - 2.0294
+    - 2.0294
+    - 1.9
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.8
+    scale: 1.0
+  materials:
+  - metal_brushed
+  - plastic_matte
+- id: bbq
+  name: Australian four-burner barbecue
+  category: outdoor
+  tags:
+  - outdoor
+  - bbq
+  - barbecue
+  - deck
+  - backyard
+  - entertaining
+  description: Four-burner hooded barbecue on a cart with side shelves.
+  files:
+  - path: bbq.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.7
+    - -0.305
+    - 0.0
+    max_m:
+    - 0.7
+    - 0.305
+    - 1.12
+    size_m:
+    - 1.4
+    - 0.61
+    - 1.12
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.55
+    scale: 1.0
+  materials:
+  - metal_brushed
+  - metal_painted
+- id: toolbox
+  name: Garage toolbox
+  category: garage
+  tags:
+  - garage
+  - toolbox
+  - tool
+  - workshop
+  - bench
+  description: Red steel toolbox with a top handle and latch.
+  files:
+  - path: toolbox.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.26
+    - -0.1375
+    - 0.0
+    max_m:
+    - 0.26
+    - 0.1375
+    - 0.27
+    size_m:
+    - 0.52
+    - 0.275
+    - 0.27
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.24
+    scale: 1.0
+  materials:
+  - metal_painted
+  - plastic_matte
+- id: filament_spool
+  name: Filament spool
+  category: garage
+  tags:
+  - garage
+  - filament
+  - spool
+  - 3d_printing
+  - workshop
+  - bench
+  description: 1 kg 3D printer filament spool lying flat.
+  files:
+  - path: filament_spool.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.1
+    - -0.1
+    - -0.0
+    max_m:
+    - 0.1
+    - 0.1
+    - 0.074
+    size_m:
+    - 0.2
+    - 0.2
+    - 0.074
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.12
+    scale: 1.0
+  materials:
+  - plastic_matte
+- id: lounge_sofa
+  name: Lounge sofa
+  category: furniture
+  tags:
+  - lounge
+  - sofa
+  - couch
+  - loungeroom
+  - household
+  - furniture
+  description: Two-seat fabric lounge with timber legs.
+  files:
+  - path: lounge_sofa.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.95
+    - -0.45
+    - 0.0
+    max_m:
+    - 0.95
+    - 0.45
+    - 0.895
+    size_m:
+    - 1.9
+    - 0.9
+    - 0.895
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.65
+    scale: 1.0
+  materials:
+  - fabric
+  - wood
+- id: coffee_table
+  name: Lounge coffee table
+  category: furniture
+  tags:
+  - lounge
+  - coffee_table
+  - loungeroom
+  - timber
+  - household
+  - furniture
+  description: Low round timber coffee table.
+  files:
+  - path: coffee_table.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.5996
+    - -0.5996
+    - 0.0
+    max_m:
+    - 0.5996
+    - 0.5996
+    - 0.3975
+    size_m:
+    - 1.1992
+    - 1.1992
+    - 0.3975
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.35
+    scale: 1.0
+  materials:
+  - wood
+- id: laundry_tub
+  name: Laundry trough cabinet
+  category: household
+  tags:
+  - laundry
+  - tub
+  - trough
+  - cabinet
+  - household
+  - utility
+  description: White laminate laundry trough cabinet with tap.
+  files:
+  - path: laundry_tub.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.45
+    - -0.3027
+    - 0.0
+    max_m:
+    - 0.45
+    - 0.3027
+    - 1.09
+    size_m:
+    - 0.9
+    - 0.6055
+    - 1.09
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.45
+    scale: 1.0
+  materials:
+  - plastic_matte
+  - metal_brushed
+- id: bathroom_vanity
+  name: Bathroom vanity
+  category: household
+  tags:
+  - bathroom
+  - vanity
+  - basin
+  - cabinet
+  - household
+  description: Wall-hung bathroom vanity with oval basin and mirror.
+  files:
+  - path: bathroom_vanity.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.46
+    - -0.26
+    - 0.0
+    max_m:
+    - 0.46
+    - 0.26
+    - 1.75
+    size_m:
+    - 0.92
+    - 0.52
+    - 1.75
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.45
+    scale: 1.0
+  materials:
+  - plaster_paint
+  - tile
+- id: bed
+  name: Queen bed
+  category: furniture
+  tags:
+  - bed
+  - bedroom
+  - household
+  - furniture
+  description: Queen bed with timber frame, mattress, pillows and folded quilt.
+  files:
+  - path: bed.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.8
+    - -1.055
+    - 0.0
+    max_m:
+    - 0.8
+    - 1.055
+    - 0.835
+    size_m:
+    - 1.6
+    - 2.11
+    - 0.835
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.9
+    scale: 1.0
+  materials:
+  - wood
+  - fabric
+- id: toy_blocks
+  name: Kids toy block set
+  category: household
+  tags:
+  - kids
+  - toy
+  - blocks
+  - play_room
+  - kids_bedroom
+  - bedroom
+  - household
+  description: Scatter of bright wooden toy blocks.
+  files:
+  - path: toy_blocks.glb
+    format: glb
+  bounds:
+    min_m:
+    - -0.1808
+    - -0.109
+    - 0.0
+    max_m:
+    - 0.1808
+    - 0.109
+    - 0.12
+    size_m:
+    - 0.3617
+    - 0.2181
+    - 0.12
+  placement:
+    default_z: 0.0
+    wall_mount: false
+    collision_radius_m: 0.3
+    scale: 1.0
+  materials:
+  - wood
