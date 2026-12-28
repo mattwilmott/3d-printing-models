@@ -1,0 +1,56 @@
+# Example local film project used by `renders/scripts/film.py`.
+# Shots feed the LLM/template brief generator (blockout graybox capture) unless
+# `model` + `scene` identify a real pipeline environment (model clip capture).
+project: demo
+title: "Demo Product Film"
+description: "Short multi-shot product film demo covering a studio hero, a homelab install and an outdoor driveway install."
+fps: 24
+resolution: [640, 360]
+samples: 4
+tier: preview
+
+shots:
+  - id: nas-studio
+    title: "5-bay NAS enclosure - studio hero"
+    description: "Studio hero shot of the 5-bay NAS enclosure on a seamless cyclorama, softbox lighting, clean product photography look."
+    density: Simple
+    model: 5-drive-nas-enclosure
+    scene: studio_clean
+    tier: preview
+    frames: 4
+    fps: 24
+    resolution: [160, 120]
+    samples: 4
+    motion: turntable
+    angle: three_quarter
+    seed: 11
+
+  - id: nas-homelab
+    title: "5-bay NAS enclosure - homelab install"
+    description: "NAS enclosure installed in a home lab rack shelf with nearby networking gear and drive bays visible."
+    density: Medium
+    model: 5-drive-nas-enclosure
+    scene: homelab_pc
+    tier: preview
+    frames: 4
+    fps: 24
+    resolution: [160, 120]
+    samples: 4
+    motion: orbit
+    angle: three_quarter
+    seed: 23
+
+  - id: brick-driveway
+    title: "Optiplex power brick - outdoor driveway"
+    description: "Optiplex 4-bay power brick sitting on a concrete driveway in golden hour sunlight, Aus suburban street background."
+    density: Simple
+    model: optiplex-power-brick
+    scene: outdoor_driveway
+    tier: preview
+    frames: 2
+    fps: 24
+    resolution: [160, 120]
+    samples: 4
+    motion: push_in
+    angle: three_quarter
+    seed: 37
