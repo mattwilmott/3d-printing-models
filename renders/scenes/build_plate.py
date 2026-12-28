@@ -64,7 +64,9 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
 
     # Purge line: filament extruded along the front-left edge of the plate.
     filament_colour = params.get("colour", "#D9D4C7")
-    purge_mat = P.make_filament_material("PurgeFilament", params.get("material", "petg"), filament_colour, bump_scale=0.5)
+    from renders.materials.filament import make_filament_material
+
+    purge_mat = make_filament_material("PurgeFilament", params.get("material", "petg"), filament_colour, bump_scale=0.5)
     purge_pts = []
     x, y = -0.112, -0.108
     while x < 0.02:
