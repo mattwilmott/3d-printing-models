@@ -100,6 +100,21 @@ class Manifest:
     models: list[Model]
     assets: dict[str, Any] = field(default_factory=dict)
     assets_root: Path = field(default_factory=Path)
+    props_root: Path = field(default_factory=Path)
+    pipeline: dict[str, Any] = field(default_factory=dict)
+    clips: dict[str, Any] = field(default_factory=dict)
+    environments: dict[str, Any] = field(default_factory=dict)
+    recommendations: dict[str, Any] = field(default_factory=dict)
+    film: dict[str, Any] = field(default_factory=dict)
+
+    def stage_path(self, key: str, default: str) -> Path:
+        """Resolve a path from pipeline config relative to the repository root."""
+        value = (self.pipeline or {}).get(key, default)
+        candidate = Path(str(value)).expanduser()
+        if candidate.is_absolute():
+            return candidate
+        root = self.models_root
+        return (root / candidate).resolve()
 
     def model_ids(self) -> list[str]:
         return [m.id for m in self.models]
@@ -182,6 +197,13 @@ def load_manifest(path: str | Path, repo_root: Path | None = None) -> Manifest:
     printers = dict(raw.get("printers") or {})
     assets = dict(raw.get("assets") or {})
     assets_root = (root / str(assets.get("root") or "renders/assets")).resolve()
+    props_rel = str(assets.get("props_root") or "props")
+    props_root = (assets_root / props_rel).resolve()
+    pipeline = dict(raw.get("pipeline") or {})
+    clips = dict(raw.get("clips") or {})
+    environments = dict(raw.get("environments") or {})
+    recommendations = dict(raw.get("recommendations") or {})
+    film = dict(raw.get("film") or {})
 
     models: list[Model] = []
     for entry in raw.get("models") or []:
@@ -236,6 +258,12 @@ def load_manifest(path: str | Path, repo_root: Path | None = None) -> Manifest:
         models=models,
         assets=assets,
         assets_root=assets_root,
+        props_root=props_root,
+        pipeline=pipeline,
+        clips=clips,
+        environments=environments,
+        recommendations=recommendations,
+        film=film,
     )
 
 
@@ -264,12 +292,13 @@ def validate_manifest(manifest: Manifest, check_files: bool = True, check_stl: b
         if not (isinstance(dims, (list, tuple)) and len(dims) == 2):
             errors.append(f"printer {pid!r}: build_plate_mm must be [x, y]")
 
-    for key in ("pbr_manifest", "hdri_manifest"):
+    for key in ("pbr_manifest", "hdri_manifest", "props_manifest"):
         rel = manifest.assets.get(key)
         if rel is not None:
             candidate = manifest.assets_root / str(rel)
             if check_files and not candidate.is_file():
                 errors.append(f"assets.{key} not found: {candidate}")
+    errors.extend(_validate_pipeline_sections(manifest))
 
     seen_ids: set[str] = set()
     for m in manifest.models:
@@ -343,6 +372,147 @@ def validate_manifest(manifest: Manifest, check_files: bool = True, check_stl: b
             pt_sel = entry.get("part")
             if pt_sel is not None and pt_sel not in [pt.id for pt in m.parts]:
                 errors.append(f"model {m.id!r}: curated part {pt_sel!r} is not defined")
+    return errors
+
+
+def _validate_pipeline_sections(manifest: Manifest) -> list[str]:
+    """Validate pipeline/clips/environments/recommendations/film config sections."""
+    errors: list[str] = []
+    motion_choices = {"turntable", "orbit", "push_in", "push-out", "pushout"}
+    codecs = {"libx264", "libx265", "h264", "hevc"}
+    valid_angles = {"three_quarter", "front", "side", "rear", "top", "detail", "hero"}
+
+    pipeline = manifest.pipeline or {}
+    llm = pipeline.get("llm") or {}
+    if not isinstance(llm, dict):
+        errors.append("pipeline.llm must be a mapping")
+    else:
+        if llm.get("enabled") is not None and not isinstance(llm.get("enabled"), bool):
+            errors.append(f"pipeline.llm.enabled must be true or false, got {llm.get('enabled')!r}")
+        if llm.get("model") is not None and not isinstance(llm.get("model"), str):
+            errors.append("pipeline.llm.model must be a string")
+        retries = llm.get("max_retries")
+        if retries is not None and (isinstance(retries, bool) or not isinstance(retries, int) or retries < 0):
+            errors.append(f"pipeline.llm.max_retries must be a non-negative int, got {retries!r}")
+        temp = llm.get("temperature")
+        if temp is not None and (isinstance(temp, bool) or not isinstance(temp, (int, float)) or not 0 <= float(temp) <= 2):
+            errors.append(f"pipeline.llm.temperature must be 0..2, got {temp!r}")
+    for key in ("briefs_root", "blockout_root", "film_root", "captures_root", "clips_root", "environments_root"):
+        value = pipeline.get(key)
+        if value is not None and (not isinstance(value, str) or not value.strip()):
+            errors.append(f"pipeline.{key} must be a non-empty path string")
+
+    clips = manifest.clips or {}
+    if not isinstance(clips, dict):
+        errors.append("clips must be a mapping")
+    else:
+        defaults = clips.get("defaults") or {}
+        if not isinstance(defaults, dict):
+            errors.append("clips.defaults must be a mapping")
+        else:
+            errors.extend(_validate_clip_entry("clips.defaults", defaults, motion_choices, codecs, valid_angles, partial=True))
+        presets = clips.get("presets") or {}
+        if not isinstance(presets, dict):
+            errors.append("clips.presets must be a mapping")
+        else:
+            for name, entry in presets.items():
+                if not isinstance(entry, dict):
+                    errors.append(f"clips.presets.{name} must be a mapping")
+                    continue
+                errors.extend(_validate_clip_entry(f"clips.presets.{name}", entry, motion_choices, codecs, valid_angles))
+
+    env_cfg = manifest.environments or {}
+    if not isinstance(env_cfg, dict):
+        errors.append("environments must be a mapping")
+    else:
+        defaults = env_cfg.get("defaults") or {}
+        if not isinstance(defaults, dict):
+            errors.append("environments.defaults must be a mapping")
+        else:
+            mode = defaults.get("mode")
+            if mode is not None and mode not in ("pano", "orbit", "both"):
+                errors.append(f"environments.defaults.mode must be pano|orbit|both, got {mode!r}")
+            for key in ("pano_resolution", "orbit_resolution"):
+                value = defaults.get(key)
+                if value is not None and not (
+                    isinstance(value, (list, tuple)) and len(value) == 2 and all(isinstance(v, int) and v > 0 for v in value)
+                ):
+                    errors.append(f"environments.defaults.{key} must be [width, height] positive ints")
+        presets = env_cfg.get("presets") or {}
+        if not isinstance(presets, dict):
+            errors.append("environments.presets must be a mapping")
+        else:
+            for name, entry in presets.items():
+                if not isinstance(entry, dict) or not entry.get("scene"):
+                    errors.append(f"environments.presets.{name} must map to a scene")
+                    continue
+                if entry["scene"] not in SCENES:
+                    errors.append(f"environments.presets.{name}: unknown scene {entry['scene']!r}")
+
+    recs = manifest.recommendations or {}
+    if not isinstance(recs, dict):
+        errors.append("recommendations must be a mapping")
+    else:
+        max_scenes = recs.get("max_scenes")
+        if max_scenes is not None and (isinstance(max_scenes, bool) or not isinstance(max_scenes, int) or max_scenes < 1):
+            errors.append(f"recommendations.max_scenes must be a positive int, got {max_scenes!r}")
+
+    film = manifest.film or {}
+    if not isinstance(film, dict):
+        errors.append("film must be a mapping")
+    else:
+        defaults = film.get("defaults") or {}
+        if not isinstance(defaults, dict):
+            errors.append("film.defaults must be a mapping")
+        else:
+            fps = defaults.get("fps")
+            if fps is not None and (isinstance(fps, bool) or not isinstance(fps, (int, float)) or not 1 <= float(fps) <= 120):
+                errors.append(f"film.defaults.fps must be 1..120, got {fps!r}")
+            res = defaults.get("resolution")
+            if res is not None and not (
+                isinstance(res, (list, tuple)) and len(res) == 2 and all(isinstance(v, int) and v > 0 for v in res)
+            ):
+                errors.append("film.defaults.resolution must be [width, height] positive ints")
+        projects = film.get("projects") or {}
+        if not isinstance(projects, dict):
+            errors.append("film.projects must be a mapping")
+        else:
+            for name, entry in projects.items():
+                if not isinstance(entry, dict):
+                    errors.append(f"film.projects.{name} must be a mapping")
+                    continue
+                if entry.get("shots_file") is not None and not isinstance(entry.get("shots_file"), str):
+                    errors.append(f"film.projects.{name}.shots_file must be a path string")
+    return errors
+
+
+def _validate_clip_entry(
+    prefix: str,
+    entry: dict[str, Any],
+    motion_choices: set[str],
+    codecs: set[str],
+    valid_angles: set[str],
+    *,
+    partial: bool = False,
+) -> list[str]:
+    errors: list[str] = []
+    if "frames" in entry or not partial:
+        frames = entry.get("frames", 1 if partial else None)
+        if isinstance(frames, bool) or not isinstance(frames, int) or frames < 1:
+            errors.append(f"{prefix}.frames must be a positive int, got {frames!r}")
+    if "fps" in entry or not partial:
+        fps = entry.get("fps", 1 if partial else None)
+        if isinstance(fps, bool) or not isinstance(fps, (int, float)) or not 1 <= float(fps) <= 120:
+            errors.append(f"{prefix}.fps must be 1..120, got {fps!r}")
+    if "motion" in entry and entry["motion"] not in motion_choices:
+        errors.append(f"{prefix}.motion must be one of {', '.join(sorted(motion_choices))}, got {entry['motion']!r}")
+    if "codec" in entry and entry["codec"] not in codecs:
+        errors.append(f"{prefix}.codec must be one of {', '.join(sorted(codecs))}, got {entry['codec']!r}")
+    if "angle" in entry and entry["angle"] not in valid_angles:
+        errors.append(f"{prefix}.angle {entry['angle']!r} is unknown")
+    crf = entry.get("crf")
+    if crf is not None and (isinstance(crf, bool) or not isinstance(crf, int) or not 0 <= crf <= 51):
+        errors.append(f"{prefix}.crf must be 0..51, got {crf!r}")
     return errors
 
 

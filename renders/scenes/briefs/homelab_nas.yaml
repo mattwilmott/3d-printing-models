@@ -1,0 +1,17 @@
+title: "Homelab rack install"
+description: >-
+  Lifelike Australian homelab setup: a 3D printed 5-drive NAS enclosure and
+  drive caddy installed in an open server rack on a timber workbench inside a
+  home office. Warm desk lamp, cool rack LEDs, network cables in a tidy tray,
+  multi-monitor PC, potted plant and a mug; Colorbond shed walls and a 240V
+  switched GPO on the wall.
+density: Medium
+style: lifelike
+subject_model: "5-drive-nas-enclosure"
+reference_images: []
+angles: [three_quarter, detail]
+colour: true
+camera: true
+lights: true
+seed: 20260702
+environment: homelab_pc

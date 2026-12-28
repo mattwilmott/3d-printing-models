@@ -17,6 +17,8 @@ assets:
   root: "renders/assets"
   pbr_manifest: "pbr/manifest.yaml"
   hdri_manifest: "hdri/manifest.yaml"
+  props_manifest: "props/manifest.yaml"
+  props_root: "props"
 
 defaults:
   tier: "preview"
@@ -37,6 +39,69 @@ tiers:
     resolution: [1920, 1440]
     samples: 96
     pbr: true
+
+# Pipeline stage configuration (all stages work offline; LLM is opt-in).
+pipeline:
+  briefs_root: "renders/scenes/briefs"
+  blockout_root: "renders/out/blockout"
+  film_root: "renders/out/film"
+  captures_root: "renders/out/captures"
+  clips_root: "renders/out/clips"
+  environments_root: "renders/out/environments"
+  llm:
+    # Default from LLM_MODEL env / repo-root .env; empty means offline template fallback.
+    model: ""
+    enabled: false
+    max_retries: 2
+    temperature: 0.2
+
+clips:
+  defaults:
+    frames: 48
+    fps: 24
+    motion: "turntable"
+    codec: "libx264"
+    crf: 18
+    preset: "medium"
+  presets:
+    hero_turntable:
+      frames: 72
+      fps: 24
+      motion: "turntable"
+      angle: "three_quarter"
+    detail_push:
+      frames: 36
+      fps: 24
+      motion: "push_in"
+      angle: "detail"
+
+environments:
+  defaults:
+    mode: "both"
+    pano_resolution: [4096, 2048]
+    orbit_frames: 24
+    orbit_resolution: [640, 480]
+    fps: 24
+  presets:
+    studio: {scene: "studio_clean"}
+    homelab: {scene: "homelab_pc"}
+    outdoor: {scene: "outdoor_backyard"}
+
+recommendations:
+  max_scenes: 6
+  output: "renders/out/recommendations"
+
+film:
+  project: "demo"
+  defaults:
+    fps: 24
+    resolution: [1280, 720]
+    samples: 16
+    tier: "preview"
+  projects:
+    demo:
+      title: "Demo Product Film"
+      shots_file: "renders/film/demo.yaml"
 
 # Printer profiles. Dimensions are the nominal build volume in millimetres.
 printers:

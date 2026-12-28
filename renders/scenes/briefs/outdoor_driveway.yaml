@@ -1,0 +1,16 @@
+title: "Australian driveway install"
+description: >-
+  Lifelike summer afternoon in an Australian suburban driveway: a 3D printed
+  wall hook mounted beside the garage roller door, a RHD 4WD Patrol-style
+  wagon parked on the concrete driveway, Colorbond fence, eucalypt gum tree,
+  brick-veneer house and bright blue sky with light cumulus cloud. Southern
+  Hemisphere summer, no snow.
+density: Detailed
+style: outdoor
+subject_model: "wall-hook"
+angles: [three_quarter, detail]
+colour: true
+camera: true
+lights: true
+seed: 20260703
+environment: outdoor_driveway

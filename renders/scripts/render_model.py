@@ -78,6 +78,7 @@ def build_parser() -> argparse.ArgumentParser:
     pbr_group.add_argument("--no-pbr", dest="pbr_override", action="store_false",
                            help="force procedural materials/worlds (disable PBR assets)")
     p.add_argument("--assets-root", help="override PBR/HDRI assets root (default: manifest assets.root)")
+    p.add_argument("--scene-plan", help="recommendation/scene_plan JSON or YAML (from generate_scene.py --recommend)")
     p.add_argument("--skip-existing", action="store_true", help="skip renders whose PNG already exists")
     p.add_argument("--seed", type=int, help="override base seed from manifest")
     p.add_argument("--dry-run", action="store_true", help="print planned jobs as JSON lines and exit")
@@ -201,6 +202,46 @@ def resolve_jobs(args: argparse.Namespace, manifest: Manifest) -> list[Job]:
         if angle not in ANGLE_PRESETS:
             raise ManifestError(f"Unknown angle {angle!r}. Valid: {', '.join(ANGLE_PRESETS)}")
 
+    scene_plan_path = getattr(args, "scene_plan", None)
+    plan_map: dict[str, list[dict[str, Any]]] | None = None
+    if scene_plan_path:
+        import yaml
+
+        from renders.llm.generate import load_scene_plan, load_scene_plan_from_rec
+        from renders.llm.schema import SchemaError
+
+        try:
+            plan_file = Path(scene_plan_path)
+            text = plan_file.read_text(encoding="utf-8")
+            raw_plan = json.loads(text) if plan_file.suffix.lower() == ".json" or text.lstrip().startswith(("{", "[")) else yaml.safe_load(text)
+            plan_map = {}
+            if isinstance(raw_plan, dict) and isinstance(raw_plan.get("scenes"), list):
+                owner = raw_plan.get("model")
+                if owner:
+                    plan_map[str(owner)] = load_scene_plan_from_rec(raw_plan)
+                elif len(selected_models) == 1:
+                    plan_map[selected_models[0].id] = load_scene_plan_from_rec(raw_plan)
+                else:
+                    raise ManifestError(f"scene plan {scene_plan_path} is for a single model; select one model or pass a multi-model index")
+            elif isinstance(raw_plan, dict) and isinstance(raw_plan.get("models"), dict):
+                for m in selected_models:
+                    rec = raw_plan["models"].get(m.id)
+                    if isinstance(rec, dict):
+                        plan_map[m.id] = load_scene_plan_from_rec(rec)
+            elif isinstance(raw_plan, dict) and isinstance(raw_plan.get("scene_plans"), dict):
+                for m in selected_models:
+                    if m.id in raw_plan["scene_plans"]:
+                        plan_map[m.id] = list(raw_plan["scene_plans"][m.id])
+            elif isinstance(raw_plan, list):
+                for m in selected_models:
+                    plan_map[m.id] = list(raw_plan)
+            else:
+                plan_map = {m.id: load_scene_plan(plan_file, model=m.id) for m in selected_models}
+        except ManifestError:
+            raise
+        except (SchemaError, KeyError, ValueError, OSError) as exc:
+            raise ManifestError(f"invalid --scene-plan {scene_plan_path}: {exc}") from exc
+
     jobs: list[Job] = []
     for model in selected_models:
         part_all = bool(part_tokens and any(t.lower() == "all" for t in part_tokens))
@@ -222,21 +263,47 @@ def resolve_jobs(args: argparse.Namespace, manifest: Manifest) -> list[Job]:
         else:
             parts = [model.primary_part()]
 
+        plan_angles: dict[str, list[str]] | None = None
+        if plan_map is not None and model.id in plan_map:
+            plan_angles = {}
+            for entry in plan_map[model.id]:
+                if not isinstance(entry, dict):
+                    continue
+                sname = entry.get("scene")
+                if not sname:
+                    continue
+                if sname not in SCENES:
+                    raise ManifestError(f"scene plan for {model.id!r} references unknown scene {sname!r}")
+                entry_angles = [str(a) for a in (entry.get("angles") or []) if str(a) in ANGLE_PRESETS]
+                plan_angles[sname] = entry_angles
+        elif scene_plan_path:
+            raise ManifestError(f"scene plan {scene_plan_path} has no entry for model {model.id!r}")
+
         scenes: list[str] = []
-        for name in model.scenes:
-            spec = get_scene_spec(name)
-            if scenes_filter and name not in scenes_filter:
+        if plan_angles is not None:
+            scene_source = list(plan_angles.keys())
+            if scenes_filter:
+                scene_source = [n for n in scene_source if n in scenes_filter]
+        else:
+            scene_source = list(model.scenes)
+            if scenes_filter:
+                scene_source = [n for n in scene_source if n in scenes_filter]
+            if not plan_angles and any(t.lower() == "all" for t in scene_tokens):
+                scene_source = list(SCENES)
+        for name in scene_source:
+            try:
+                spec = get_scene_spec(name)
+            except KeyError:
                 continue
             if styles and spec.style not in styles:
                 continue
             scenes.append(name)
 
-        angles = angles_filter or list(model.angles)
-
         for part in parts:
             stl_path = model.resolve_path(part, manifest.models_root)
             for scene_name in scenes:
                 spec = get_scene_spec(scene_name)
+                angles = angles_filter or (plan_angles.get(scene_name) if plan_angles else None) or list(model.angles)
                 for angle in angles:
                     material = part.material or model.material
                     colour = part.colour or model.colour
@@ -469,7 +536,6 @@ def _assign_material(obj, job: Job):
 
 
 def _add_camera(scene, job: Job, meta: dict, bsize: tuple[float, float, float], placement: str):
-    import bpy  # type: ignore
 
     from renders.scripts import blender_utils as bu
 

@@ -1,0 +1,20 @@
+title: "Studio hero product shot"
+description: >-
+  Clean commercial studio product shot of a 3D printed tech enclosure on a
+  seamless light grey cyclorama. Soft key softbox, fill light and subtle rim
+  light; soft contact shadow; minimal props; premium product photography look.
+density: Simple
+style: clean
+subject_model: "5-drive-nas-enclosure"
+angles: [three_quarter, front, detail]
+colour: true
+camera: true
+lights: true
+seed: 20260701
+clips:
+  - name: hero_turntable
+    frames: 48
+    fps: 24
+    motion: turntable
+    angle: three_quarter
+environment: studio_clean

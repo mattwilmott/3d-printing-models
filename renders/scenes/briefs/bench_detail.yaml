@@ -1,0 +1,15 @@
+title: "Workshop bench macro"
+description: >-
+  Lifelike close-up of a 3D printed part on a timber workbench in a suburban
+  Australian garage: toolbox, filament spool, calipers, warm overhead LED
+  strip light, pegboard and concrete floor. Tactile PETG layer lines and soft
+  reflections.
+density: Medium
+style: lifelike
+subject_model: "mi50-blower-fan"
+angles: [three_quarter, detail]
+colour: true
+camera: true
+lights: true
+seed: 20260704
+environment: lifelike_bench
