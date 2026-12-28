@@ -58,10 +58,16 @@ It renders each model as market-ready product shots across five styles:
 All scene geometry and props are procedural and follow Australian norms
 (240 V GPOs, right-hand-drive vehicles, summer Christmas, Colorbond, metric).
 Final-tier renders add a hybrid PBR pipeline using vendored CC0 texture sets
-and HDRIs from Poly Haven under `renders/assets/` (see
+and HDRIs from Poly Haven and ambientCG under `renders/assets/` (see
 [`renders/assets/CREDITS.md`](renders/assets/CREDITS.md)), so everything works
 offline. Renders are deterministic and headless, so they run in a container or
 CI.
+
+Beyond stills, the pipeline includes an LLM scene-brief wrapper with a
+deterministic offline fallback (`renders/llm/`), a graybox blockout stage with
+a procedural CC0 prop library (`renders/stage/`, `renders/assets/props/`), 360°
+panoramas and turntable orbits, H.264 clips, and an offline shot-based film
+workflow (`renders/film/`, `renders/scripts/film.py`).
 
 ```bash
 # Validate the manifest, scene list, STL files and PBR/HDRI assets
