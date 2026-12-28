@@ -76,7 +76,7 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
 
     bu.world_with_colour(scene, colour=(0.008, 0.009, 0.011, 1.0), strength=1.0)
 
-    shadow = bu.plane("RoomFloor", (6.0, 6.0), location=(0.0, 0.0, -0.08), material=P.M("RoomFloorMat", "#15171A", roughness=0.85))
+    bu.plane("RoomFloor", (6.0, 6.0), location=(0.0, 0.0, -0.08), material=P.M("RoomFloorMat", "#15171A", roughness=0.85))
 
     objs, outer, inner, dark = _frame("Printer", width, depth, height, shell_colour, inner_colour)
     bu.join("PrinterShell", objs)

@@ -46,10 +46,19 @@ REQUIRED_FAMILIES = (
     "leaves",
     "gravel",
     "asphalt",
+    "brick",
+    "brushed_metal",
+    "painted_metal_powder",
+    "dark_wood",
+    "white_plaster",
+    "woven_fabric",
+    "office_carpet",
+    "garage_floor",
+    "laminate_floor",
 )
 
 # Asset size budget (bytes) for the vendored PBR + HDRI sets.
-TOTAL_SIZE_BUDGET_BYTES = 96 * 1024 * 1024
+TOTAL_SIZE_BUDGET_BYTES = 128 * 1024 * 1024
 MAP_KEYS = ("albedo", "normal", "roughness", "ao", "metal")
 
 _DEFAULT_ASSETS_ROOT = Path(__file__).resolve().parents[1] / "assets"
@@ -369,7 +378,6 @@ def _sock(sockets, identifier: str):
 def _load_image(path: Path, *, non_color: bool) -> Any:
     import bpy  # type: ignore
 
-    key = (str(path), non_color)
     img = bpy.data.images.get(path.name)
     # Blender deduplicates images by filepath; reuse when already loaded.
     for existing in bpy.data.images:

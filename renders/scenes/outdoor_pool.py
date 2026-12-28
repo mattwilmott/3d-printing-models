@@ -17,12 +17,10 @@ def _pool_shell(scene: bpy.types.Scene):
     tile = P.M("PoolTile", "#3C7C95", roughness=0.3, family="tile")
     water = P.pool_water(scene, size=(4.4, 7.6), location=(0.0, 0.9, 0.06), name="PoolWater")
     # Coping stones around the pool edge.
-    parts = [
-        bu.box("PoolCoping_L", (0.42, 8.5, 0.09), (-2.45, 0.9, 0.045), material=shell, bevel=0.03),
-        bu.box("PoolCoping_R", (0.42, 8.5, 0.09), (2.45, 0.9, 0.045), material=shell, bevel=0.03),
-        bu.box("PoolCoping_F", (5.3, 0.42, 0.09), (0.0, -3.13, 0.045), material=shell, bevel=0.03),
-        bu.box("PoolCoping_B", (5.3, 0.42, 0.09), (0.0, 4.93, 0.045), material=shell, bevel=0.03),
-    ]
+    bu.box("PoolCoping_L", (0.42, 8.5, 0.09), (-2.45, 0.9, 0.045), material=shell, bevel=0.03)
+    bu.box("PoolCoping_R", (0.42, 8.5, 0.09), (2.45, 0.9, 0.045), material=shell, bevel=0.03)
+    bu.box("PoolCoping_F", (5.3, 0.42, 0.09), (0.0, -3.13, 0.045), material=shell, bevel=0.03)
+    bu.box("PoolCoping_B", (5.3, 0.42, 0.09), (0.0, 4.93, 0.045), material=shell, bevel=0.03)
     # Waterline tile band just inside the coping.
     bu.box("PoolWaterline_L", (0.06, 8.2, 0.16), (-2.2, 0.9, 0.07), material=tile)
     bu.box("PoolWaterline_R", (0.06, 8.2, 0.16), (2.2, 0.9, 0.07), material=tile)

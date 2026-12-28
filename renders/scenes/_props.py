@@ -732,7 +732,6 @@ def timber_deck(scene: bpy.types.Scene, *, size=(3.2, 2.6), location=(0.0, 0.0, 
     span, step, count = (w, plank_width + gap, max(1, int(d / (plank_width + gap)))) if direction == "y" else (d, plank_width + gap, max(1, int(w / (plank_width + gap))))
     mat = bump_material(f"Deck_{colour}", colour, roughness=0.55, scale=9.0, direction="X", strength=0.25, distortion=2.2, noise_detail=4.0, distance=0.002, family="wood")
     for i in range(count):
-        offset = -span / 2.0 + plank_width / 2.0 + i * step
         if direction == "y":
             loc = (location[0] + i * step + plank_width / 2.0 - w / 2.0, location[1] + d / 2.0, location[2] - 0.02)
             planks.append(bu.box(f"{name}_Plank_{i}", (plank_width, d, 0.04), loc, material=mat, bevel=0.002))
@@ -895,7 +894,6 @@ def filament_spool(location=(0.0, 0.0, 0.0), rotation=(0.0, 0.0, 0.0), colour: s
     core_mat = M("SpoolCore", "#B9A98C", roughness=0.7)
     parent = bu.new_empty(name, location=location, rotation=rotation, size=0.1)
     if lying:
-        rot = (0.0, 0.0, 0.0)
         parts = [
             bu.cylinder(f"{name}_FlangeA", 0.1 * scale, 0.006 * scale, (0, 0, 0.003 * scale), material=flange_mat, segments=32, bevel=0.001),
             bu.cylinder(f"{name}_FlangeB", 0.1 * scale, 0.006 * scale, (0, 0, 0.068 * scale), material=flange_mat, segments=32, bevel=0.001),

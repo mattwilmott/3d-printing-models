@@ -3,31 +3,20 @@ assets_root: renders/assets
 defaults:
   tier: final
 hdris:
-  studio_softbox:
-    name: Studio Small 09 (softbox)
-    category: studio
-    file: studio_softbox.hdr
+  clear_day_outdoor:
+    name: Kloofendal 43d Clear (Pure Sky)
+    category: outdoor_clear
+    file: clear_day_outdoor.hdr
     source: Poly Haven
-    source_url: https://polyhaven.com/a/studio_small_09
+    source_asset: kloofendal_43d_clear_puresky
+    source_url: https://polyhaven.com/a/kloofendal_43d_clear_puresky
     license: CC0-1.0
     authors:
-    - Sergej Majboroda
+    - Greg Zaal
     resolution: 2k
-    bytes: 6312947
-    sha256: 36724313c0fc66dab126ff90f081b85a0b1ef47be65eda1417bd20b033f0573f
-  overcast_outdoor:
-    name: Overcast Soil (Pure Sky)
-    category: outdoor_overcast
-    file: overcast_outdoor.hdr
-    source: Poly Haven
-    source_url: https://polyhaven.com/a/overcast_soil_puresky
-    license: CC0-1.0
-    authors:
-    - Jarod Guest
-    - Sergej Majboroda
-    resolution: 2k
-    bytes: 4568000
-    sha256: 5414e1ac0c35e451d28595b2a2cba05e2ca301fdeb755b0a469408443093dafc
+    bytes: 4624289
+    sha256: 462a3cc63bfcd9fe0299137a0f33f4ade84e237f4cb6115fe46f5ab400693fe6
+    fetched: '2026-12-28'
   golden_hour_outdoor:
     name: Industrial Sunset 02 (Pure Sky)
     category: outdoor_golden
@@ -53,3 +42,57 @@ hdris:
     resolution: 2k
     bytes: 6492863
     sha256: 153ca0cb899575c00f5b23065958d250a0f73e8789c8cf5957ccea313baf2bb6
+  overcast_outdoor:
+    name: Overcast Soil (Pure Sky)
+    category: outdoor_overcast
+    file: overcast_outdoor.hdr
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/overcast_soil_puresky
+    license: CC0-1.0
+    authors:
+    - Jarod Guest
+    - Sergej Majboroda
+    resolution: 2k
+    bytes: 4568000
+    sha256: 5414e1ac0c35e451d28595b2a2cba05e2ca301fdeb755b0a469408443093dafc
+  server_room:
+    name: Small Empty Room 2
+    category: interior
+    file: server_room.hdr
+    source: Poly Haven
+    source_asset: small_empty_room_2
+    source_url: https://polyhaven.com/a/small_empty_room_2
+    license: CC0-1.0
+    authors:
+    - Sergej Majboroda
+    resolution: 2k
+    bytes: 6007733
+    sha256: ecb18591beecf48941556f8c73a9de04645be8dd98407871c1b4b26823f81589
+    fetched: '2026-12-28'
+  studio_softbox:
+    name: Studio Small 09 (softbox)
+    category: studio
+    file: studio_softbox.hdr
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/studio_small_09
+    license: CC0-1.0
+    authors:
+    - Sergej Majboroda
+    resolution: 2k
+    bytes: 6312947
+    sha256: 36724313c0fc66dab126ff90f081b85a0b1ef47be65eda1417bd20b033f0573f
+  workshop:
+    name: Skylit Garage
+    category: interior
+    file: workshop.hdr
+    source: Poly Haven
+    source_asset: skylit_garage
+    source_url: https://polyhaven.com/a/skylit_garage
+    license: CC0-1.0
+    authors:
+    - Greg Zaal
+    - Rico Cilliers
+    resolution: 2k
+    bytes: 6741275
+    sha256: 0543274eba2e69ac261ac101a7ea4c397bf642d0d00ee86322a989649920e063
+    fetched: '2026-12-28'

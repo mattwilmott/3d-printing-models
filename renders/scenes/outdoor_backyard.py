@@ -83,7 +83,7 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     P.plant_pot(location=(2.35, 2.25, 0.07), scale=1.05, pot_colour="#C9B79E", name="PatioPot", seed=9)
     shrub_cols = ["#5F7A48", "#74895A", "#4F6B40"]
     for i, (x, r) in enumerate(((-2.6, 0.34), (-1.2, 0.28), (0.9, 0.3), (4.0, 0.36))):
-        shrub = bu.sphere(f"NativeShrub_{i}", r, (x, 2.5, 0.07 + r * 0.55), material=P.M(f"Shrub_{i}", shrub_cols[i % 3], roughness=0.85, family="leaves"), segments=16, rings=10, scale=(1.2, 0.8, 0.75))
+        bu.sphere(f"NativeShrub_{i}", r, (x, 2.5, 0.07 + r * 0.55), material=P.M(f"Shrub_{i}", shrub_cols[i % 3], roughness=0.85, family="leaves"), segments=16, rings=10, scale=(1.2, 0.8, 0.75))
 
     # Tall eucalypts beyond the fence.
     P.eucalypt(location=(-3.8, 4.5, 0.0), height=8.5, seed=3, name="BackyardGumA", spread=2.8)

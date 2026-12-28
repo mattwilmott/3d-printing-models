@@ -15,6 +15,7 @@ import ast
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
@@ -59,7 +60,64 @@ def check_scene_modules() -> list[str]:
     return errors
 
 
-def check_assets(manifest_path: Path, *, stl: bool = True, pbr_hashes: bool = True) -> dict:
+def check_asset_library(manifest: Any, *, files: bool = True) -> dict:
+    """Validate the props asset library manifest and its GLB files."""
+    from renders.stage import placement
+
+    props_root = Path(getattr(manifest, "props_root", REPO_ROOT / "renders" / "assets" / "props"))
+    props_manifest = props_root / "manifest.yaml"
+    if not props_manifest.is_file():
+        return {"ok": False, "errors": [f"props manifest not found: {props_manifest}"], "props": 0, "bytes": 0}
+    report = placement.validate_props_manifest(props_manifest, check_files=files, check_hashes=True, check_bounds=True)
+    return {
+        "ok": report["ok"],
+        "errors": list(report.get("errors") or []),
+        "warnings": list(report.get("warnings") or []),
+        "props": report.get("props", 0),
+        "bytes": report.get("bytes", 0),
+        "manifest": str(props_manifest),
+    }
+
+
+def check_scene_libraries(manifest: Any = None, *, check_film: bool = True, check_briefs: bool = True) -> dict:
+    """Validate scene brief YAML files and film project YAML files."""
+    from renders.film.project import FilmValidationError, load_film_yaml
+    from renders.llm.schema import SchemaError, validate_brief
+
+    errors: list[str] = []
+    briefs: list[str] = []
+    films: list[str] = []
+    brief_rel = (manifest.pipeline.get("briefs_root") if manifest is not None else None) or "renders/scenes/briefs"
+    brief_dir = Path(brief_rel) if Path(brief_rel).is_absolute() else REPO_ROOT / brief_rel
+    for path in (sorted(brief_dir.glob("*.yaml")) if brief_dir.is_dir() and check_briefs else []):
+        try:
+            import yaml
+
+            data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            validate_brief(data)
+            briefs.append(path.name)
+        except (SchemaError, Exception) as exc:  # noqa: BLE001
+            errors.append(f"brief {path.name}: {exc}")
+    film_paths = sorted((REPO_ROOT / "renders" / "film").glob("*.yaml")) if (REPO_ROOT / "renders" / "film").is_dir() else []
+    for path in (film_paths if check_film else []):
+        try:
+            load_film_yaml(path, project_id=path.stem)
+            films.append(path.name)
+        except (FilmValidationError, Exception) as exc:  # noqa: BLE001
+            errors.append(f"film {path.name}: {exc}")
+    return {"ok": not errors, "briefs": briefs, "films": films, "errors": errors}
+
+
+def check_assets(
+    manifest_path: Path,
+    *,
+    stl: bool = True,
+    pbr_hashes: bool = True,
+    props: bool = True,
+    libraries: bool = True,
+    film: bool = True,
+    briefs: bool = True,
+) -> dict:
     errors: list[str] = []
     warnings: list[str] = []
     manifest = load_manifest(manifest_path, repo_root=REPO_ROOT)
@@ -123,12 +181,32 @@ def check_assets(manifest_path: Path, *, stl: bool = True, pbr_hashes: bool = Tr
         })
 
     errors.extend(check_scene_modules())
+
+    props_report = None
+    if props:
+        try:
+            props_report = check_asset_library(manifest)
+            errors.extend(props_report["errors"])
+            warnings.extend(props_report.get("warnings") or [])
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"props library: {exc}")
+
+    libraries_report = None
+    if libraries:
+        try:
+            libraries_report = check_scene_libraries(manifest, check_film=film, check_briefs=briefs)
+            errors.extend(libraries_report["errors"])
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"scene libraries: {exc}")
+
     return {
         "ok": not errors,
         "manifest": str(manifest_path),
         "models": models_report,
         "scenes": sorted(SCENES.keys()),
         "pbr_assets": assets_report,
+        "props_library": props_report,
+        "libraries": libraries_report,
         "errors": errors,
         "warnings": warnings,
     }
@@ -142,6 +220,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--manifest", default=str(DEFAULT_MANIFEST), help="path to config.yaml")
     parser.add_argument("--skip-stl", action="store_true", help="skip parsing STL contents (faster)")
     parser.add_argument("--skip-pbr-hashes", action="store_true", help="skip sha256 verification of PBR/HDRI assets")
+    parser.add_argument("--skip-shell", action="store_true", help="accepted for compatibility (scene AST checks always run)")
+    parser.add_argument("--skip-props", action="store_true", help="skip the props asset library manifest/GLB checks")
+    parser.add_argument("--skip-briefs", action="store_true", help="skip brief and film YAML validation")
+    parser.add_argument("--skip-film", action="store_true", help="skip film project YAML validation")
     parser.add_argument("--json", action="store_true", help="emit JSON report")
     args = parser.parse_args(argv)
 
@@ -150,7 +232,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: manifest not found: {path}", file=sys.stderr)
         return 2
     try:
-        report = check_assets(path, stl=not args.skip_stl, pbr_hashes=not args.skip_pbr_hashes)
+        report = check_assets(
+            path,
+            stl=not args.skip_stl,
+            pbr_hashes=not args.skip_pbr_hashes,
+            props=not args.skip_props,
+            libraries=not (args.skip_briefs and args.skip_film),
+            briefs=not args.skip_briefs,
+            film=not args.skip_film,
+        )
     except Exception as exc:  # manifest parse/load errors
         if args.json:
             print(json.dumps({"ok": False, "errors": [str(exc)], "warnings": []}, indent=2))
@@ -170,6 +260,12 @@ def main(argv: list[str] | None = None) -> int:
                 f"PBR assets: {len(assets.get('families') or {})} families, "
                 f"{len(assets.get('hdris') or {})} HDRIs, {mb:.1f} MiB ({assets.get('assets_root')})"
             )
+        props_report = report.get("props_library") or {}
+        if props_report:
+            print(f"Props library: {props_report.get('props', 0)} props, {props_report.get('bytes', 0) / (1024 * 1024):.1f} MiB")
+        libraries = report.get("libraries") or {}
+        if libraries:
+            print(f"Briefs: {len(libraries.get('briefs') or [])}, film projects: {len(libraries.get('films') or [])}")
         for m in report["models"]:
             print(f"  - {m['id']}: {len(m['parts'])} part(s), {len(m['scenes'])} scene(s), {len(m['curated'])} curated")
             for p in m["parts"]:

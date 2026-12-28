@@ -71,7 +71,7 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     bu.cylinder("FlagPin", 0.014, 1.9, (pin_x, pin_y, 0.95), material=P.M("FlagPin", "#EDEDE5", roughness=0.35, metallic=0.4), segments=12)
     bu.cylinder("FlagPinCup", 0.055, 0.015, (pin_x, pin_y, 0.02), material=P.M("Cup", "#1E1F20", roughness=0.6), segments=18)
     flag_mat = P.M("FlagFabric", "#C8322B", roughness=0.75, sheen=0.3, family="fabric")
-    flag = bu.plane("Flag", (0.62, 0.42), (pin_x + 0.32, pin_y, 1.68), (math.radians(90), 0, math.radians(6)), flag_mat)
+    bu.plane("Flag", (0.62, 0.42), (pin_x + 0.32, pin_y, 1.68), (math.radians(90), 0, math.radians(6)), flag_mat)
 
     _bunker()
 

@@ -14,7 +14,7 @@ from renders.scripts import blender_utils as bu
 def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     params = params or {}
     # Outdoor sun lighting with the bonnet propped open.
-    sky = P.sun_and_sky(scene, "afternoon", sun_scale=0.85, sky_scale=0.75)
+    P.sun_and_sky(scene, "afternoon", sun_scale=0.85, sky_scale=0.75)
 
     # Ground: concrete driveway.
     P.paving_plane(scene, size=(10.0, 10.0), colour="#B2AEA6", name="Driveway", tile=0.6)
@@ -27,7 +27,7 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     steel = P.M("BaySteel", "#8F9498", roughness=0.35, metallic=0.8, family="metal_brushed")
     alloy = P.M("BayAlloy", "#AEB4B8", roughness=0.3, metallic=0.9, family="metal_brushed")
     bay_paint = P.M("BayInnerPaint", "#D9DCDD", roughness=0.4, coat=0.3, family="metal_painted")
-    bay_grime = P.M("BayGrime", "#2C2A27", roughness=0.85)
+    P.M("BayGrime", "#2C2A27", roughness=0.85)
 
     # Main car placed so the engine bay is at the origin, nose towards camera (-Y).
     car_ref = (0.0, 1.55, 0.0)

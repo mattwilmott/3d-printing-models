@@ -14,7 +14,7 @@ from renders.scripts import blender_utils as bu
 def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     params = params or {}
     r = random.Random(int(params.get("seed", 1)))
-    env = P.room(scene, width=5.2, depth=3.6, height=2.5, floor_colour="#5C5E5F", wall_colour=P.COLORBOND["surfmist"], floor_reflect=0.15)
+    P.room(scene, width=5.2, depth=3.6, height=2.5, floor_colour="#5C5E5F", wall_colour=P.COLORBOND["surfmist"], floor_reflect=0.15)
     P.skirting(scene, 5.2, 3.6)
 
     # Pegboard tool wall on the back wall.

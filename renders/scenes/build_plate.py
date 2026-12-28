@@ -12,7 +12,6 @@ from renders.scripts import blender_utils as bu
 
 
 def _pei_material():
-    from renders.materials.filament import make_filament_material
 
     mat = bpy.data.materials.new("PEI_Plate")
     mat.use_nodes = True
@@ -48,7 +47,7 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
 
     # Heavy build plate (Bambu-style 256 mm textured PEI with ears and markings).
     plate_mat = _pei_material()
-    plate = bu.box("BuildPlate", (0.256, 0.256, 0.004), location=(0.0, 0.0, -0.002), material=plate_mat, bevel=0.002)
+    bu.box("BuildPlate", (0.256, 0.256, 0.004), location=(0.0, 0.0, -0.002), material=plate_mat, bevel=0.002)
     ear_mat = P.M("PlateEar", "#2A251C", roughness=0.6, metallic=0.25)
     for sx in (-1, 1):
         bu.box(f"PlateEar_{sx}", (0.02, 0.09, 0.004), location=(sx * 0.128, 0.0, -0.002), material=ear_mat, bevel=0.002)

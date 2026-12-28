@@ -14,7 +14,6 @@ from renders.scripts import blender_utils as bu
 def _pergola_and_house(scene: bpy.types.Scene):
     """Weatherboard house wall with a Colorbond-lined undercover alfresco and timber pergola."""
     house_col = P.COLORBOND["surfmist"]
-    trim = "#EAE7E0"
     P.weatherboard_wall("AlfrescoHouseWall", (7.4, 0.12, 2.9), (0.0, 3.0, 1.45), colour=house_col)
     # Brick plinth at the base of the weatherboards (classic Australian brick veneer).
     brick = P.bump_material("AlfrescoBrick", "#9C5D4A", roughness=0.85, scale=22.0, strength=0.35, distance=0.004, noise_detail=5.0, family="brick")
