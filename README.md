@@ -44,6 +44,48 @@ source and the printable STL.
 | `WallHook.FCStd` | FreeCAD source file. |
 | `WallHook-Hook.stl` | Printable hook. |
 
+## Render pipeline
+
+The repository includes a procedural Blender render pipeline under `renders/`.
+It renders each model as market-ready product shots across five styles:
+
+* **Clean** — studio cyclorama and floating product shots (`studio_clean`, `floating`).
+* **Printer** — textured PEI build plate (`build_plate`) and interior views of a Bambu Lab P2S or Elegoo Centauri Carbon (`printer_interior_*`).
+* **Lifelike** — maker's bench, homelab PC, home office, office, server room, engine bay and right-hand-drive car dashboards (`lifelike_bench`, `homelab_pc`, `home_office`, `office`, `server_room`, `engine_bay`, `car_dashboard_patrol`, `car_dashboard_forester`).
+* **Household** — Australian loungeroom, bathroom, laundry, bedroom, kids' bedroom, play room and garage.
+* **Outdoor** — backyard, beach, golf course, racetrack, pool, garden shed, outdoor seating area and driveway.
+
+All scene geometry, props and filament materials are procedural (no downloaded
+assets) and follow Australian norms (240 V GPOs, right-hand-drive vehicles,
+summer Christmas, Colorbond, metric). Renders are deterministic and headless,
+so they run in a container or CI.
+
+```bash
+# Validate the manifest, scene list and STL files
+python3 renders/scripts/validate_assets.py
+
+# Render one preview shot (headless Blender, CPU Cycles)
+blender -b --factory-startup -P renders/scripts/render_model.py -- \
+  --model wall-hook --scene studio_clean --angles three_quarter \
+  --tier preview --out renders/out
+
+# Render every configured shot for one model at preview quality
+blender -b --factory-startup -P renders/scripts/render_model.py -- \
+  --model 5-drive-nas-enclosure --tier preview --out renders/out
+
+# Promote curated shots into the committed gallery and validate both trees
+python3 renders/scripts/gallery.py --from renders/out --to renders/gallery --curated
+python3 renders/scripts/validate_renders.py --gallery renders/gallery --check-content
+```
+
+Working renders are written to `renders/out/` (gitignored); curated final
+renders live in `renders/gallery/<model>/<style>/<scene>-<angle>.png` with a
+JSON metadata sidecar next to each PNG. Model, scene, material and quality-tier
+configuration is in [`renders/config.yaml`](renders/config.yaml); schema, CLI
+flags, scene list, material presets and test instructions are documented in
+[`renders/README.md`](renders/README.md).
+
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

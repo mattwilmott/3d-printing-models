@@ -1,0 +1,197 @@
+# Render pipeline manifest.
+#
+# Pure data: consumed by renders/scripts/validate_assets.py (system Python) and
+# renders/scripts/render_model.py (inside Blender). See renders/README.md for
+# the schema and workflow.
+
+version: 1
+
+repository:
+  models_root: "."
+  output_root: "renders/out"
+  gallery_root: "renders/gallery"
+
+defaults:
+  tier: "preview"
+  material: "petg"
+  colour: "#D9D4C7"
+  angles: ["three_quarter", "front", "side", "top"]
+  seed: 20260701
+
+# Quality tiers. Command line --resolution / --samples override these.
+tiers:
+  preview:
+    resolution: [960, 720]
+    samples: 24
+  final:
+    resolution: [1920, 1440]
+    samples: 96
+
+# Printer profiles. Dimensions are the nominal build volume in millimetres.
+printers:
+  bambulab_p2s:
+    label: "Bambu Lab P2S"
+    build_plate_mm: [256, 256]
+    enclosure: true
+    ams: true
+  elegoo_centauri_carbon:
+    label: "Elegoo Centauri Carbon"
+    build_plate_mm: [256, 256]
+    enclosure: true
+    ams: false
+
+models:
+  - id: "5-drive-nas-enclosure"
+    name: "5-Drive NAS Enclosure"
+    folder: "5-drive-nas-enclosure"
+    description: "Enclosure for a 5-drive NAS build: drive caddy, drive cage and fan mount."
+    material: "petg_cf"
+    colour: "#2F3237"
+    printers: ["bambulab_p2s", "elegoo_centauri_carbon"]
+    angles: ["three_quarter", "front", "side", "rear", "top", "detail"]
+    scenes:
+      - studio_clean
+      - floating
+      - build_plate
+      - printer_interior_bambulab_p2s
+      - printer_interior_elegoo_centauri_carbon
+      - lifelike_bench
+      - homelab_pc
+      - home_office
+      - office
+      - server_room
+      - loungeroom
+      - garage
+    parts:
+      - id: "Drive_Cage_-_V2"
+        name: "Drive Cage V2"
+        file: "Drive_Cage_-_V2.stl"
+        primary: true
+      - id: "Caddy_-_V1"
+        name: "Drive Caddy V1"
+        file: "Caddy_-_V1.stl"
+        material: "pla"
+        colour: "#4A5058"
+      - id: "Fan_Mount_V1"
+        name: "Fan Mount V1"
+        file: "Fan_Mount_V1.stl"
+        material: "petg_hs_matte"
+        colour: "#D9782D"
+    curated:
+      - {scene: studio_clean, angle: three_quarter}
+      - {scene: floating, angle: three_quarter}
+      - {scene: printer_interior_bambulab_p2s, angle: three_quarter}
+      - {scene: homelab_pc, angle: three_quarter}
+      - {scene: server_room, angle: three_quarter}
+
+  - id: "mi50-blower-fan"
+    name: "Mi50 Blower Fan"
+    folder: "mi50-blower-fan"
+    description: "Blower fan body for a Mi50-style graphics card."
+    material: "petg_cf"
+    colour: "#24272B"
+    printers: ["bambulab_p2s", "elegoo_centauri_carbon"]
+    angles: ["three_quarter", "front", "side", "rear", "top", "detail"]
+    scenes:
+      - studio_clean
+      - floating
+      - build_plate
+      - printer_interior_bambulab_p2s
+      - printer_interior_elegoo_centauri_carbon
+      - lifelike_bench
+      - homelab_pc
+      - server_room
+      - engine_bay
+      - car_dashboard_patrol
+      - car_dashboard_forester
+      - garage
+    parts:
+      - id: "mi50-charris-blower-v2-Body"
+        name: "Mi50 Blower Fan v2 Body"
+        file: "mi50-charris-blower-v2-Body.stl"
+        primary: true
+    curated:
+      - {scene: studio_clean, angle: three_quarter}
+      - {scene: floating, angle: three_quarter}
+      - {scene: build_plate, angle: three_quarter}
+      - {scene: homelab_pc, angle: three_quarter}
+      - {scene: engine_bay, angle: three_quarter}
+
+  - id: "optiplex-power-brick"
+    name: "Optiplex Power Brick"
+    folder: "optiplex-power-brick"
+    description: "4-bay power brick holder sized for a Dell Optiplex small form factor case."
+    material: "petg"
+    colour: "#2E3136"
+    printers: ["elegoo_centauri_carbon"]
+    angles: ["three_quarter", "front", "side", "top", "detail"]
+    scenes:
+      - studio_clean
+      - floating
+      - build_plate
+      - printer_interior_elegoo_centauri_carbon
+      - lifelike_bench
+      - homelab_pc
+      - home_office
+      - office
+      - server_room
+      - garage
+    parts:
+      - id: "optiplex-power-brick-4bay"
+        name: "Optiplex Power Brick 4-Bay"
+        file: "optiplex-power-brick-4bay.stl"
+        primary: true
+    curated:
+      - {scene: studio_clean, angle: three_quarter}
+      - {scene: floating, angle: top}
+      - {scene: printer_interior_elegoo_centauri_carbon, angle: three_quarter}
+      - {scene: homelab_pc, angle: three_quarter}
+      - {scene: office, angle: three_quarter}
+
+  - id: "wall-hook"
+    name: "Wall Hook"
+    folder: "WallHook"
+    description: "Simple wall hook for hanging light items; FreeCAD source included alongside the STL."
+    material: "petg"
+    colour: "#2C6E8F"
+    printers: ["bambulab_p2s"]
+    angles: ["three_quarter", "front", "side", "top", "detail"]
+    scenes:
+      - studio_clean
+      - floating
+      - build_plate
+      - printer_interior_bambulab_p2s
+      - lifelike_bench
+      - home_office
+      - office
+      - loungeroom
+      - bathroom
+      - laundry
+      - bedroom
+      - kids_bedroom
+      - play_room
+      - garage
+      - outdoor_backyard
+      - outdoor_beach
+      - outdoor_golf_course
+      - outdoor_racetrack
+      - outdoor_pool
+      - outdoor_garden_shed
+      - outdoor_seating_area
+      - outdoor_driveway
+    parts:
+      - id: "WallHook-Hook"
+        name: "Wall Hook"
+        file: "WallHook-Hook.stl"
+        primary: true
+        # STL mounting face lies on x=0 and the hook protrudes along +X.
+        # Rotate -90 deg about Z so the mounting face sits on the +Y wall plane
+        # and the hook points towards -Y (towards the camera).
+        rotation_deg: [0, 0, -90]
+        mount: wall
+    curated:
+      - {scene: studio_clean, angle: three_quarter}
+      - {scene: floating, angle: three_quarter}
+      - {scene: printer_interior_bambulab_p2s, angle: three_quarter}
+      - {scene: loungeroom, angle: three_quarter}
+      - {scene: outdoor_seating_area, angle: three_quarter}

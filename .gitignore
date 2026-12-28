@@ -1,0 +1,18 @@
+# Working render output and scratch files
+renders/out/
+renders/build/
+renders/**/*.blend
+renders/**/*.blend1
+renders/**/*.blend2
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.egg-info/
+
+# Tooling/editor
+.DS_Store
+.idea/
+.vscode/
