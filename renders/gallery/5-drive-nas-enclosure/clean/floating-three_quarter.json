@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "model": "5-drive-nas-enclosure",
+  "model_name": "5-Drive NAS Enclosure",
+  "part": "Drive_Cage_-_V2",
+  "part_name": "Drive Cage V2",
+  "stl": "Drive_Cage_-_V2.stl",
+  "style": "clean",
+  "scene": "floating",
+  "angle": "three_quarter",
+  "tier": "preview",
+  "commit": "b3d78d8f196a52d3651b73da3537eab543eaeef92ef864f6d8c4ff24e4fe138d",
+  "resolution": [
+    960,
+    720
+  ],
+  "samples": 24,
+  "seed": 905955558,
+  "engine": "CYCLES",
+  "camera": {
+    "location": [
+      0.52766,
+      -0.67538,
+      0.88576
+    ],
+    "target": [
+      0.0,
+      -0.0,
+      0.64
+    ],
+    "euler": [
+      1.29154,
+      0.0,
+      0.66323
+    ],
+    "lens": 62.0,
+    "azimuth": 38.0,
+    "elevation": 16.0,
+    "distance": 0.8916,
+    "size": [
+      0.1656,
+      0.18018,
+      0.159
+    ],
+    "crop": 1.0,
+    "margin": 1.3
+  },
+  "material": {
+    "preset": "petg_cf",
+    "colour": "#2F3237",
+    "name": "Model_petg_cf_#2F3237"
+  },
+  "scene_params": {},
+  "settings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "resolution": [
+      960,
+      720
+    ],
+    "samples": 24,
+    "denoise": true,
+    "seed": 905955558,
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure": 0.15,
+    "transparent": false
+  },
+  "placement": "centre",
+  "slot": [
+    0.0,
+    0.0,
+    0.32
+  ],
+  "render_seconds": 8.41,
+  "blender_version": "5.2.6 LTS",
+  "gallery": {
+    "path": "5-drive-nas-enclosure/clean/floating-three_quarter.png",
+    "source": "5-drive-nas-enclosure/Drive_Cage_-_V2/floating/three_quarter.png",
+    "curated": true,
+    "primary_part": true,
+    "sha256": "28d50fd7ffdb62075cdc32761b11fb43fbcf518c9b501f8877eeecb1f00deaba"
+  }
+}

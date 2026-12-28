@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "model": "wall-hook",
+  "model_name": "Wall Hook",
+  "part": "WallHook-Hook",
+  "part_name": "Wall Hook",
+  "stl": "WallHook-Hook.stl",
+  "style": "printer",
+  "scene": "printer_interior_bambulab_p2s",
+  "angle": "three_quarter",
+  "tier": "preview",
+  "commit": "b3d78d8f196a52d3651b73da3537eab543eaeef92ef864f6d8c4ff24e4fe138d",
+  "resolution": [
+    960,
+    720
+  ],
+  "samples": 24,
+  "seed": 286821127,
+  "engine": "CYCLES",
+  "camera": {
+    "location": [
+      0.04434,
+      -0.15462,
+      0.15549
+    ],
+    "target": [
+      0.0,
+      0.0,
+      0.0905
+    ],
+    "euler": [
+      1.18682,
+      0.0,
+      0.27925
+    ],
+    "lens": 52.0,
+    "azimuth": 16.0,
+    "elevation": 22.0,
+    "distance": 0.17348,
+    "size": [
+      0.015,
+      0.032,
+      0.057
+    ],
+    "crop": 1.0,
+    "margin": 1.3
+  },
+  "material": {
+    "preset": "petg",
+    "colour": "#2C6E8F",
+    "name": "Model_petg_#2C6E8F"
+  },
+  "scene_params": {
+    "printer": "bambulab_p2s"
+  },
+  "settings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "resolution": [
+      960,
+      720
+    ],
+    "samples": 24,
+    "denoise": true,
+    "seed": 286821127,
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure": -0.55,
+    "transparent": false
+  },
+  "placement": "floor",
+  "slot": [
+    0.0,
+    0.0,
+    0.031
+  ],
+  "render_seconds": 7.99,
+  "blender_version": "5.2.6 LTS",
+  "gallery": {
+    "path": "wall-hook/printer/printer_interior_bambulab_p2s-three_quarter.png",
+    "source": "wall-hook/WallHook-Hook/printer_interior_bambulab_p2s/three_quarter.png",
+    "curated": true,
+    "primary_part": true,
+    "sha256": "104aeda53f00c77cf2de1562a4aab7c3aa8386288448363c5ae0adcf303b84eb"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "model": "optiplex-power-brick",
+  "model_name": "Optiplex Power Brick",
+  "part": "optiplex-power-brick-4bay",
+  "part_name": "Optiplex Power Brick 4-Bay",
+  "stl": "optiplex-power-brick-4bay.stl",
+  "style": "lifelike",
+  "scene": "homelab_pc",
+  "angle": "three_quarter",
+  "tier": "preview",
+  "commit": "b3d78d8f196a52d3651b73da3537eab543eaeef92ef864f6d8c4ff24e4fe138d",
+  "resolution": [
+    960,
+    720
+  ],
+  "samples": 24,
+  "seed": 534989978,
+  "engine": "CYCLES",
+  "camera": {
+    "location": [
+      0.40448,
+      1.98229,
+      2.73625
+    ],
+    "target": [
+      0.0,
+      2.5,
+      2.4015
+    ],
+    "euler": [
+      1.09956,
+      0.0,
+      0.66323
+    ],
+    "lens": 52.0,
+    "azimuth": 38.0,
+    "elevation": 27.0,
+    "distance": 0.73735,
+    "size": [
+      0.254,
+      0.04445,
+      0.111
+    ],
+    "crop": 1.0,
+    "margin": 1.32
+  },
+  "material": {
+    "preset": "petg",
+    "colour": "#2E3136",
+    "name": "Model_petg_#2E3136"
+  },
+  "scene_params": {},
+  "settings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "resolution": [
+      960,
+      720
+    ],
+    "samples": 24,
+    "denoise": true,
+    "seed": 534989978,
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure": 0.55,
+    "transparent": false
+  },
+  "placement": "floor",
+  "slot": [
+    0.0,
+    1.25,
+    1.173
+  ],
+  "render_seconds": 2.83,
+  "blender_version": "5.2.6 LTS",
+  "gallery": {
+    "path": "optiplex-power-brick/lifelike/homelab_pc-three_quarter.png",
+    "source": "optiplex-power-brick/optiplex-power-brick-4bay/homelab_pc/three_quarter.png",
+    "curated": true,
+    "primary_part": true,
+    "sha256": "fb64c5cb22fd3b0dcb08a2ee36bce3cd2ef6c345b42fa54fd537c73d000ee6c0"
+  }
+}

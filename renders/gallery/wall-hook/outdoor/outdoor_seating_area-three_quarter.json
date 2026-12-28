@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "model": "wall-hook",
+  "model_name": "Wall Hook",
+  "part": "WallHook-Hook",
+  "part_name": "Wall Hook",
+  "stl": "WallHook-Hook.stl",
+  "style": "outdoor",
+  "scene": "outdoor_seating_area",
+  "angle": "three_quarter",
+  "tier": "preview",
+  "commit": "b3d78d8f196a52d3651b73da3537eab543eaeef92ef864f6d8c4ff24e4fe138d",
+  "resolution": [
+    960,
+    720
+  ],
+  "samples": 24,
+  "seed": 1604076854,
+  "engine": "CYCLES",
+  "camera": {
+    "location": [
+      2.98018,
+      5.68137,
+      2.40069
+    ],
+    "target": [
+      2.9,
+      5.784,
+      2.3285
+    ],
+    "euler": [
+      1.06465,
+      0.0,
+      0.66323
+    ],
+    "lens": 40.0,
+    "azimuth": 38.0,
+    "elevation": 29.0,
+    "distance": 0.14891,
+    "size": [
+      0.015,
+      0.032,
+      0.057
+    ],
+    "crop": 1.0,
+    "margin": 1.42
+  },
+  "material": {
+    "preset": "petg",
+    "colour": "#2C6E8F",
+    "name": "Model_petg_#2C6E8F"
+  },
+  "scene_params": {},
+  "settings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "resolution": [
+      960,
+      720
+    ],
+    "samples": 24,
+    "denoise": true,
+    "seed": 1604076854,
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure": 1.0,
+    "transparent": false
+  },
+  "placement": "wall",
+  "slot": [
+    1.45,
+    2.9,
+    1.15
+  ],
+  "render_seconds": 8.54,
+  "blender_version": "5.2.6 LTS",
+  "gallery": {
+    "path": "wall-hook/outdoor/outdoor_seating_area-three_quarter.png",
+    "source": "wall-hook/WallHook-Hook/outdoor_seating_area/three_quarter.png",
+    "curated": true,
+    "primary_part": true,
+    "sha256": "eed60c4baeaf4903828b2b1aea74d2e75135b06749c7566bd2f3544510421698"
+  }
+}

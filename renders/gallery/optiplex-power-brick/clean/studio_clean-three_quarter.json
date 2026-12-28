@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "model": "optiplex-power-brick",
+  "model_name": "Optiplex Power Brick",
+  "part": "optiplex-power-brick-4bay",
+  "part_name": "Optiplex Power Brick 4-Bay",
+  "stl": "optiplex-power-brick-4bay.stl",
+  "style": "clean",
+  "scene": "studio_clean",
+  "angle": "three_quarter",
+  "tier": "preview",
+  "commit": "b3d78d8f196a52d3651b73da3537eab543eaeef92ef864f6d8c4ff24e4fe138d",
+  "resolution": [
+    960,
+    720
+  ],
+  "samples": 24,
+  "seed": 540949637,
+  "engine": "CYCLES",
+  "camera": {
+    "location": [
+      0.43877,
+      -0.04161,
+      0.50081
+    ],
+    "target": [
+      0.0,
+      0.52,
+      0.1835
+    ],
+    "euler": [
+      1.15192,
+      0.0,
+      0.66323
+    ],
+    "lens": 60.0,
+    "azimuth": 38.0,
+    "elevation": 24.0,
+    "distance": 0.78013,
+    "size": [
+      0.254,
+      0.04445,
+      0.111
+    ],
+    "crop": 1.0,
+    "margin": 1.22
+  },
+  "material": {
+    "preset": "petg",
+    "colour": "#2E3136",
+    "name": "Model_petg_#2E3136"
+  },
+  "scene_params": {},
+  "settings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "resolution": [
+      960,
+      720
+    ],
+    "samples": 24,
+    "denoise": true,
+    "seed": 540949637,
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure": 0.0,
+    "transparent": false
+  },
+  "placement": "floor",
+  "slot": [
+    0.0,
+    0.26,
+    0.064
+  ],
+  "render_seconds": 8.18,
+  "blender_version": "5.2.6 LTS",
+  "gallery": {
+    "path": "optiplex-power-brick/clean/studio_clean-three_quarter.png",
+    "source": "optiplex-power-brick/optiplex-power-brick-4bay/studio_clean/three_quarter.png",
+    "curated": true,
+    "primary_part": true,
+    "sha256": "1e50160036a3d94e70a0fc6e24b0c6cce5c0d95f1bb2a8cfb11d989196f083d0"
+  }
+}

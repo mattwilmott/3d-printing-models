@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "model": "mi50-blower-fan",
+  "model_name": "Mi50 Blower Fan",
+  "part": "mi50-charris-blower-v2-Body",
+  "part_name": "Mi50 Blower Fan v2 Body",
+  "stl": "mi50-charris-blower-v2-Body.stl",
+  "style": "clean",
+  "scene": "floating",
+  "angle": "three_quarter",
+  "tier": "preview",
+  "commit": "b3d78d8f196a52d3651b73da3537eab543eaeef92ef864f6d8c4ff24e4fe138d",
+  "resolution": [
+    960,
+    720
+  ],
+  "samples": 24,
+  "seed": 1556170251,
+  "engine": "CYCLES",
+  "camera": {
+    "location": [
+      0.31036,
+      -0.39725,
+      0.78455
+    ],
+    "target": [
+      0.0,
+      0.0,
+      0.64
+    ],
+    "euler": [
+      1.29154,
+      0.0,
+      0.66323
+    ],
+    "lens": 62.0,
+    "azimuth": 38.0,
+    "elevation": 16.0,
+    "distance": 0.52443,
+    "size": [
+      0.11033,
+      0.102,
+      0.083
+    ],
+    "crop": 1.0,
+    "margin": 1.3
+  },
+  "material": {
+    "preset": "petg_cf",
+    "colour": "#24272B",
+    "name": "Model_petg_cf_#24272B"
+  },
+  "scene_params": {},
+  "settings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "resolution": [
+      960,
+      720
+    ],
+    "samples": 24,
+    "denoise": true,
+    "seed": 1556170251,
+    "view_transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure": 0.15,
+    "transparent": false
+  },
+  "placement": "centre",
+  "slot": [
+    0.0,
+    0.0,
+    0.32
+  ],
+  "render_seconds": 8.24,
+  "blender_version": "5.2.6 LTS",
+  "gallery": {
+    "path": "mi50-blower-fan/clean/floating-three_quarter.png",
+    "source": "mi50-blower-fan/mi50-charris-blower-v2-Body/floating/three_quarter.png",
+    "curated": true,
+    "primary_part": true,
+    "sha256": "3220ea5648159f38f9fe0a57765a2785fb953b3406b42d70c22e98399b166e04"
+  }
+}
