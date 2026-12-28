@@ -18,17 +18,17 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     P.skirting(scene, 5.2, 3.6)
 
     # Pegboard tool wall on the back wall.
-    peg_mat = P.M("Pegboard", "#C9B48E", roughness=0.72)
+    peg_mat = P.M("Pegboard", "#C9B48E", roughness=0.72, family="wood")
     bu.box("Pegboard", (2.6, 0.02, 1.1), (0.0, 1.64, 1.65), material=peg_mat)
     for i in range(15):
         for j in range(6):
-            bu.cylinder(f"Peg_{i}_{j}", 0.006, 0.012, (-1.1 + i * 0.16, 1.625, 1.25 + j * 0.16), (1.5708, 0, 0), P.M("PegHole", "#3A342C", roughness=0.8), segments=8)
+            bu.cylinder(f"Peg_{i}_{j}", 0.006, 0.012, (-1.1 + i * 0.16, 1.625, 1.25 + j * 0.16), (1.5708, 0, 0), P.M("PegHole", "#3A342C", roughness=0.8, family="wood"), segments=8)
 
     # Hanging hand tools: hammers, spanners, saw, square.
-    steel = P.M("ToolSteel", "#9A9FA3", roughness=0.3, metallic=0.85)
+    steel = P.M("ToolSteel", "#9A9FA3", roughness=0.3, metallic=0.85, family="metal_brushed")
     red = P.M("ToolRed", "#B5342A", roughness=0.45)
     for i, x in enumerate((-0.9, -0.62, -0.32)):
-        bu.box(f"HammerHandle_{i}", (0.03, 0.02, 0.3), (x, 1.60, 1.7), material=P.M("HandleWood", "#A0744A", roughness=0.55), bevel=0.006)
+        bu.box(f"HammerHandle_{i}", (0.03, 0.02, 0.3), (x, 1.60, 1.7), material=P.M("HandleWood", "#A0744A", roughness=0.55, family="wood"), bevel=0.006)
         bu.box(f"HammerHead_{i}", (0.13, 0.035, 0.045), (x, 1.60, 1.86), material=steel, bevel=0.006)
     for i in range(5):
         bu.box(f"Spanner_{i}", (0.022, 0.01, 0.28 + i * 0.03), (0.05 + i * 0.07, 1.60, 1.6), material=steel, bevel=0.004)
@@ -37,8 +37,8 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     bu.box("CombinationSquare", (0.28, 0.01, 0.03), (-1.12, 1.6, 1.65), material=red, bevel=0.003)
 
     # Timber workbench with steel frame and vice.
-    bench_top = P.bump_material("BenchTop", "#A67C52", roughness=0.5, scale=10.0, direction="X", strength=0.2, distortion=2.3, noise_detail=4.0, distance=0.003)
-    frame = P.M("BenchFrame", "#2B2E32", roughness=0.45, metallic=0.5)
+    bench_top = P.bump_material("BenchTop", "#A67C52", roughness=0.5, scale=10.0, direction="X", strength=0.2, distortion=2.3, noise_detail=4.0, distance=0.003, family="wood")
+    frame = P.M("BenchFrame", "#2B2E32", roughness=0.45, metallic=0.5, family="metal_painted")
     top_z = 0.9
     bu.box("BenchTop", (2.5, 0.75, 0.06), (0.0, 1.3, top_z - 0.03), material=bench_top, bevel=0.01)
     for sx in (-1.15, 1.15):
@@ -76,7 +76,7 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     P.light_switch(location=(2.2, 1.8, 1.25), name="LightSwitch_Bench")
     P.gpo(location=(-1.8, 1.8, 1.15), name="GPO_Bench2", rotation=(0, 0, 0))
 
-    bu.world_with_colour(scene, colour=(0.06, 0.07, 0.085, 1.0), strength=1.2)
+    P.scene_world(scene, colour=(0.06, 0.07, 0.085, 1.0), strength=1.2, hdri="interior", hdri_strength=0.35)
     P.bench_light(scene, location=(0.0, 0.9, 2.35), energy=95.0, size=1.3)
     bu.area_light("BenchFill", location=(-1.8, 0.4, 1.6), target=(0.0, 1.2, 0.95), energy=38.0, size=1.5, color=(0.88, 0.93, 1.0), temperature=6500)
     bu.area_light("BenchRim", location=(0.4, 2.0, 1.9), target=(0.0, 1.2, 0.95), energy=55.0, size=0.7, color=(1.0, 0.92, 0.82))

@@ -55,13 +55,16 @@ It renders each model as market-ready product shots across five styles:
 * **Household** — Australian loungeroom, bathroom, laundry, bedroom, kids' bedroom, play room and garage.
 * **Outdoor** — backyard, beach, golf course, racetrack, pool, garden shed, outdoor seating area and driveway.
 
-All scene geometry, props and filament materials are procedural (no downloaded
-assets) and follow Australian norms (240 V GPOs, right-hand-drive vehicles,
-summer Christmas, Colorbond, metric). Renders are deterministic and headless,
-so they run in a container or CI.
+All scene geometry and props are procedural and follow Australian norms
+(240 V GPOs, right-hand-drive vehicles, summer Christmas, Colorbond, metric).
+Final-tier renders add a hybrid PBR pipeline using vendored CC0 texture sets
+and HDRIs from Poly Haven under `renders/assets/` (see
+[`renders/assets/CREDITS.md`](renders/assets/CREDITS.md)), so everything works
+offline. Renders are deterministic and headless, so they run in a container or
+CI.
 
 ```bash
-# Validate the manifest, scene list and STL files
+# Validate the manifest, scene list, STL files and PBR/HDRI assets
 python3 renders/scripts/validate_assets.py
 
 # Render one preview shot (headless Blender, CPU Cycles)

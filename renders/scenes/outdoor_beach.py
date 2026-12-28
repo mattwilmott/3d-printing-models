@@ -49,9 +49,9 @@ def _beach_surf(scene: bpy.types.Scene):
     # Foam line where the break washes up the sand.
     foam = P.bump_material("SurfFoam", "#F2F5F3", roughness=0.7, scale=16.0, strength=0.3, wave=False, noise_detail=5.0, distance=0.02)
     bu.box("SurfFoamBand", (60.0, 3.4, 0.06), (0.0, 8.4, 0.0), material=foam, bevel=0.03)
-    bu.box("WetSand", (60.0, 4.0, 0.03), (0.0, 5.9, -0.005), material=P.M("WetSand", "#BFA878", roughness=0.35), bevel=0.01)
+    bu.box("WetSand", (60.0, 4.0, 0.03), (0.0, 5.9, -0.005), material=P.M("WetSand", "#BFA878", roughness=0.35, family="sand"), bevel=0.01)
     # Distant headland and coastal bluff silhouettes.
-    rock = P.M("Headland", "#7E8672", roughness=0.95)
+    rock = P.M("Headland", "#7E8672", roughness=0.95, family="concrete")
     for name, loc, size in (
         ("HeadlandLeft", (-22.0, 46.0, 4.0), (26.0, 9.0, 9.0)),
         ("HeadlandRight", (23.0, 52.0, 3.0), (20.0, 8.0, 7.0)),
@@ -71,7 +71,7 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     # Foreground beach sand gently rising toward the dunes behind.
     bu.plane("BeachSand", (60.0, 20.0), (0.0, -1.0, 0.0), material=_sand_material())
     # Dune bank with marram-style tussock grass behind the camera line.
-    bu.box("DuneBank", (60.0, 4.5, 1.4), (0.0, -9.6, 0.35), (math.radians(-7), 0, 0), P.bump_material("DuneSand", "#D6C38E", roughness=0.95, scale=32.0, strength=0.6, wave=False, distance=0.02), bevel=0.5)
+    bu.box("DuneBank", (60.0, 4.5, 1.4), (0.0, -9.6, 0.35), (math.radians(-7), 0, 0), P.bump_material("DuneSand", "#D6C38E", roughness=0.95, scale=32.0, strength=0.6, wave=False, distance=0.02, family="sand"), bevel=0.5)
     P.grass_plane(scene, size=(30.0, 7.0), location=(0.0, -12.5, 0.9), colour="#9AA66A", name="DuneGrass")
     _beach_surf(scene)
 
@@ -86,11 +86,11 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     stripe = P.M("SurfboardStripe", "#1F7A8C", roughness=0.3)
     bu.box("Surfboard", (0.52, 2.2, 0.07), (-2.5, 0.6, 0.12), (0, math.radians(4), math.radians(12)), board, bevel=0.15)
     bu.box("SurfboardStripe", (0.1, 2.1, 0.075), (-2.5, 0.6, 0.122), (0, math.radians(4), math.radians(12)), stripe, bevel=0.01)
-    bu.box("BeachBag", (0.48, 0.22, 0.3), (2.35, -0.35, 0.15), (0, 0, math.radians(-24)), P.M("BeachBag", "#E9B949", roughness=0.8), bevel=0.06)
+    bu.box("BeachBag", (0.48, 0.22, 0.3), (2.35, -0.35, 0.15), (0, 0, math.radians(-24)), P.M("BeachBag", "#E9B949", roughness=0.8, family="fabric"), bevel=0.06)
     # Pair of thongs.
     for i, sx in enumerate((-0.42, -0.25)):
-        bu.box(f"Thong_{i}", (0.09, 0.25, 0.018), (towel_x + sx, towel_y - 0.95, 0.01), (0, 0, math.radians(8 + i * 4)), P.M(f"Thong_{i}", "#2A9D8F" if i == 0 else "#2A9D8F", roughness=0.7), bevel=0.02)
-        bu.cylinder(f"ThongStrap_{i}", 0.008, 0.1, (towel_x + sx, towel_y - 0.9, 0.028), (0, 0, 0), P.M("ThongStrap", "#F4F1EA", roughness=0.7), segments=8)
+        bu.box(f"Thong_{i}", (0.09, 0.25, 0.018), (towel_x + sx, towel_y - 0.95, 0.01), (0, 0, math.radians(8 + i * 4)), P.M(f"Thong_{i}", "#2A9D8F" if i == 0 else "#2A9D8F", roughness=0.7, family="rubber"), bevel=0.02)
+        bu.cylinder(f"ThongStrap_{i}", 0.008, 0.1, (towel_x + sx, towel_y - 0.9, 0.028), (0, 0, 0), P.M("ThongStrap", "#F4F1EA", roughness=0.7, family="rubber"), segments=8)
 
     # Beach umbrella on the towel side without shadowing the product too hard.
     P.plant_pot(location=(2.9, 1.7, 0.0), scale=1.1, pot_colour="#C97B5A", name="BeachSpinifex", seed=7)

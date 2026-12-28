@@ -14,9 +14,14 @@ in a container.
 ```
 renders/
   config.yaml            # manifest: models, parts, scenes, angles, tiers, curated picks
+  assets/
+    pbr/                 # vendored CC0 PBR texture sets (18 families, 1k JPG maps) + manifest.yaml
+    hdri/                # vendored CC0 HDRIs (4 x 2k .hdr) + manifest.yaml
+    CREDITS.md           # asset provenance and CC0 licensing
   materials/
     presets.py           # pure-Python filament preset table (shared with validators)
     filament.py          # Blender node graphs for FDM filament materials
+    pbr.py               # PBR/HDRI manifest helpers, asset validation, image-based material + HDRI builders
   scenes/
     registry.py          # canonical scene names, styles, module + parameter mapping
     _props.py            # shared geometry/material helpers and Australian palettes
@@ -90,6 +95,9 @@ blender -b --factory-startup -P renders/scripts/render_model.py -- [options]
 | `--skip-existing` | Skip jobs whose PNG already exists. |
 | `--seed N` | Override the manifest base seed. |
 | `--dry-run` | Print planned jobs as JSON lines and exit (works without Blender too). |
+| `--pbr` / `--no-pbr` | Force PBR materials/HDRI on or off, overriding the tier config. |
+| `--assets-root DIR` | Override the vendored assets root (default `renders/assets`). |
+| `--manifest PATH` | Use an alternate `config.yaml`. |
 
 Exit codes: `0` success, `1` render/validation failure, `2` bad arguments or
 manifest errors. `--help` works both inside and outside Blender.
@@ -154,8 +162,9 @@ Top-level keys (version 1):
 | `repository.models_root` | Root for model folders relative to the repo root (`.`). |
 | `repository.output_root` | Working render root (`renders/out`). |
 | `repository.gallery_root` | Curated gallery root (`renders/gallery`). |
-| `defaults` | Fallback `tier`, `material`, `colour`, `angles`, `seed`. |
-| `tiers` | `preview` and `final`, each with `resolution: [w, h]` and `samples`. |
+| `defaults` | Fallback `tier`, `material`, `colour`, `angles`, `seed`, `pbr` (`final`\|`always`\|`off`). |
+| `tiers` | `preview` and `final`, each with `resolution: [w, h]`, `samples` and `pbr` (bool). |
+| `assets` | `root` (`renders/assets`), `pbr_manifest` (`pbr/manifest.yaml`) and `hdri_manifest` (`hdri/manifest.yaml`) relative to `root`. |
 | `printers` | Printer profiles (`bambulab_p2s`, `elegoo_centauri_carbon`) with label, `build_plate_mm`, `enclosure`, `ams`. |
 | `models` | One entry per model folder (see below). |
 
@@ -186,7 +195,17 @@ Each model entry:
 
 `validate_assets.py` checks: manifest structure, unique ids, existing model
 folders and STL files, every referenced scene/printer/material/angle, the scene
-module files, and parses each STL for triangle count and dimensions.
+module files, the PBR/HDRI asset manifests (files present, sha256 checksums,
+required families, 96 MiB size budget), and parses each STL for triangle count
+and dimensions. Run `--json` for a machine-readable report or
+`--skip-pbr-hashes` to skip checksum verification for a fast check. Other flags:
+`--skip-stl`, `--manifest PATH`.
+
+```bash
+# Verify vendored PBR/HDRI assets (wired to `task assets:verify` in the Taskfile)
+python3 renders/scripts/validate_assets.py
+python3 renders/scripts/validate_assets.py --skip-pbr-hashes   # fast, no sha256
+```
 
 ## Scenes
 
@@ -215,7 +234,7 @@ flora, Southern Hemisphere seasons and time-of-day sun presets.
 
 ### Angles
 
-`three_quarter` (38°, 24°), `front` (0°, 10°), `side` (90°, 10°),
+`hero` (alias of `three_quarter`, 38°, 24°), `three_quarter` (38°, 24°), `front` (0°, 10°), `side` (90°, 10°),
 `rear` (155°, 22°), `top` (20°, 68°), `detail` (−32°, 16°), `hero_low` (30°, 6°),
 `left` (−90°, 10°) — azimuth, elevation in degrees relative to the slot's
 front axis. Wall-mounted parts clamp the azimuth to ±80° and elevation to
@@ -236,6 +255,52 @@ provide principled BSDF values plus procedural layer-line bump and optional
 speckle/colour variation for carbon-fibre fills. Models and parts select a
 preset and hex colour in the manifest.
 
+### PBR assets and HDRI (final tier)
+
+Final-tier renders upgrade from pure procedural shading to a hybrid PBR
+pipeline; preview-tier renders stay procedural for speed and do not touch the
+assets.
+
+* **Vendored CC0 assets** live under `renders/assets/` (see
+  [`renders/assets/CREDITS.md`](assets/CREDITS.md)). All come from Poly Haven
+  under CC0 1.0, stored in-repo so local/container/CI renders work offline:
+  * `pbr/` — 18 texture families at 1k (`albedo`, `normal`, `roughness`, `ao`,
+    plus `metal` where applicable): `plastic`, `plastic_matte`, `wood`,
+    `plaster_paint`, `tile`, `metal_brushed`, `metal_painted`, `fabric`,
+    `carpet`, `concrete`, `rubber`, `grass`, `sand`, `bark`, `leaves`,
+    `gravel`, `asphalt`, `brick`. `pbr/manifest.yaml` lists each family's maps,
+    bytes, sha256 and license.
+  * `hdri/` — 2k `.hdr` environments: `studio_softbox`, `interior`,
+    `overcast_outdoor`, `golden_hour_outdoor` (`hdri/manifest.yaml`).
+  * Total asset budget: 96 MiB (`pbr.TOTAL_SIZE_BUDGET_BYTES`), checked by
+    `validate_assets.py`.
+* **Printed model** — still uses the procedural filament graph, but final tier
+  merges the `final:` overrides in `presets.py` (finer roughness variation,
+  micro noise, subtle subsurface/anisotropy where the material warrants it).
+  The model itself has no PBR texture set because STL meshes have no UVs.
+* **Scene materials** — `renders/materials/pbr.py` builds image-based
+  Principled materials with box projection (so un-UV'd primitives work) and
+  tints albedo with the scene's base colour. `_props.M(name, colour, family=...)`
+  and `bump_material(..., family=...)` route tagged surfaces (floors, walls,
+  weatherboard, Colorbond, decks, grass, paving, foliage, fabric, metals, …)
+  to the matching PBR family, with sensible name-based fallbacks when a scene
+  doesn't tag explicitly. Blender's bundled procedural nodes remain for
+  emissive, transparent and water surfaces.
+* **HDRI lighting** — studio and lifelike scenes pass `hdri="..."` to
+  `_props.scene_world`, which adds the HDRI through
+  `blender_utils.world_with_hdri` (environment texture + mapping, camera rays
+  keep the configured flat backdrop colour when `keep_background=True`). If the
+  HDRI cannot be loaded the scene falls back to its procedural colour/sky world.
+* **Tier gating** — `defaults.pbr: final` plus `tiers.preview.pbr: false` and
+  `tiers.final.pbr: true` in `config.yaml`. Override per run with `--pbr` or
+  `--no-pbr`. If assets are missing or invalid at final tier, the render logs a
+  warning and falls back to procedural materials/lighting instead of failing.
+* **Sidecar** — every final-tier sidecar records PBR usage: `material.pbr`,
+  `material.final`, `material.families` (resolved PBR families used),
+  `material.hdri`, and a top-level `pbr: {requested, enabled, families, hdri}`.
+  Preview renders report `pbr.requested: false`, `enabled: false`, empty
+  families and `hdri: null`.
+
 ## Tests
 
 ```bash
@@ -244,10 +309,15 @@ python3 -m pytest renders/tests -q
 
 * `test_core.py` — manifest, STL parsing, camera math, job planning, validators,
   gallery and contact sheets. Pure Python, fast.
-* `test_blender_smoke.py` — renders two 160×120 / 4-sample previews headlessly
-  and checks PNG/sidecar/`--skip-existing`. Skips automatically when `blender`
-  is not on `PATH`; set `RENDERS_SKIP_BLENDER=1` to force-skip, or `BLENDER` to
-  select a binary.
+* `test_pbr.py` — PBR/HDRI manifest loading and sha256 validation, asset
+  budget, tier gating matrix, family fallback, final preset merge, `hero` angle
+  alias and the PBR section of `validate_assets.py --json`. Pure Python, fast.
+* `test_blender_smoke.py` — headless renders at 160×120 / 4 samples: preview
+  and `--skip-existing`; final tier asserting `material.pbr`, families and
+  `hdri == "studio_softbox"`; preview staying procedural; and final tier
+  falling back cleanly with `--assets-root` pointing at a missing directory.
+  Skips automatically when `blender` is not on `PATH`; set
+  `RENDERS_SKIP_BLENDER=1` to force-skip, or `BLENDER` to select a binary.
 
 ## OCIO note
 

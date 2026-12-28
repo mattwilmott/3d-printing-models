@@ -1,0 +1,55 @@
+version: 1
+assets_root: renders/assets
+defaults:
+  tier: final
+hdris:
+  studio_softbox:
+    name: Studio Small 09 (softbox)
+    category: studio
+    file: studio_softbox.hdr
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/studio_small_09
+    license: CC0-1.0
+    authors:
+    - Sergej Majboroda
+    resolution: 2k
+    bytes: 6312947
+    sha256: 36724313c0fc66dab126ff90f081b85a0b1ef47be65eda1417bd20b033f0573f
+  overcast_outdoor:
+    name: Overcast Soil (Pure Sky)
+    category: outdoor_overcast
+    file: overcast_outdoor.hdr
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/overcast_soil_puresky
+    license: CC0-1.0
+    authors:
+    - Jarod Guest
+    - Sergej Majboroda
+    resolution: 2k
+    bytes: 4568000
+    sha256: 5414e1ac0c35e451d28595b2a2cba05e2ca301fdeb755b0a469408443093dafc
+  golden_hour_outdoor:
+    name: Industrial Sunset 02 (Pure Sky)
+    category: outdoor_golden
+    file: golden_hour_outdoor.hdr
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/industrial_sunset_02_puresky
+    license: CC0-1.0
+    authors:
+    - Jarod Guest
+    - Sergej Majboroda
+    resolution: 2k
+    bytes: 4132592
+    sha256: 439d7e99b34bd3727896d9a06247d4bd80d8276f208f4fdefce919ce74b602c3
+  interior:
+    name: Brown Photostudio 02 (interior)
+    category: interior
+    file: interior.hdr
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/brown_photostudio_02
+    license: CC0-1.0
+    authors:
+    - Sergej Majboroda
+    resolution: 2k
+    bytes: 6492863
+    sha256: 153ca0cb899575c00f5b23065958d250a0f73e8789c8cf5957ccea313baf2bb6

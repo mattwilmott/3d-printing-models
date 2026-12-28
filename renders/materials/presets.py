@@ -29,6 +29,17 @@ PRESETS = {
         "layer_scale": 220.0,
         "speckle": 0.0,
         "colour_variation": 0.03,
+        "final": {
+            "layer_bump": 0.10,
+            "layer_scale": 380.0,
+            "final_roughness_variation": 0.22,
+            "final_noise_scale": 180.0,
+            "final_subsurface": 0.06,
+            "final_subsurface_radius": 0.0018,
+            "coat_weight": 0.26,
+            "coat_roughness": 0.09,
+            "sheen_weight": 0.06,
+        },
     },
     "petg_hs_matte": {
         "label": "PETG-HS Matte",
@@ -46,6 +57,15 @@ PRESETS = {
         "layer_scale": 240.0,
         "speckle": 0.0,
         "colour_variation": 0.04,
+        "final": {
+            "layer_bump": 0.16,
+            "layer_scale": 400.0,
+            "final_roughness_variation": 0.3,
+            "final_noise_scale": 220.0,
+            "final_subsurface": 0.03,
+            "final_subsurface_radius": 0.0012,
+            "sheen_weight": 0.22,
+        },
     },
     "petg_cf": {
         "label": "PETG-CF",
@@ -63,6 +83,14 @@ PRESETS = {
         "layer_scale": 260.0,
         "speckle": 0.35,
         "colour_variation": 0.08,
+        "final": {
+            "layer_bump": 0.13,
+            "layer_scale": 420.0,
+            "final_roughness_variation": 0.28,
+            "final_noise_scale": 300.0,
+            "speckle": 0.42,
+            "sheen_weight": 0.1,
+        },
     },
     "pla": {
         "label": "PLA",
@@ -80,6 +108,16 @@ PRESETS = {
         "layer_scale": 260.0,
         "speckle": 0.0,
         "colour_variation": 0.03,
+        "final": {
+            "layer_bump": 0.12,
+            "layer_scale": 420.0,
+            "final_roughness_variation": 0.2,
+            "final_noise_scale": 200.0,
+            "final_subsurface": 0.05,
+            "final_subsurface_radius": 0.0015,
+            "coat_weight": 0.2,
+            "coat_roughness": 0.14,
+        },
     },
     "pla_silk": {
         "label": "PLA Silk",
@@ -97,6 +135,17 @@ PRESETS = {
         "layer_scale": 260.0,
         "speckle": 0.0,
         "colour_variation": 0.05,
+        "final": {
+            "layer_bump": 0.045,
+            "layer_scale": 460.0,
+            "final_roughness_variation": 0.16,
+            "final_noise_scale": 140.0,
+            "final_anisotropic": 0.45,
+            "coat_weight": 0.55,
+            "coat_roughness": 0.06,
+            "sheen_weight": 0.3,
+            "sheen_roughness": 0.25,
+        },
     },
     "tpu": {
         "label": "TPU",
@@ -114,6 +163,15 @@ PRESETS = {
         "layer_scale": 300.0,
         "speckle": 0.0,
         "colour_variation": 0.035,
+        "final": {
+            "layer_bump": 0.07,
+            "layer_scale": 480.0,
+            "final_roughness_variation": 0.26,
+            "final_noise_scale": 260.0,
+            "final_subsurface": 0.04,
+            "final_subsurface_radius": 0.001,
+            "sheen_weight": 0.3,
+        },
     },
 }
 
@@ -167,4 +225,43 @@ def validate_presets() -> list[str]:
             errors.append(f"material preset {name!r} missing keys: {sorted(missing)}")
         if not 0.0 <= params.get("roughness", -1) <= 1.0:
             errors.append(f"material preset {name!r} roughness out of range")
+        final = params.get("final")
+        if final is not None:
+            if not isinstance(final, dict):
+                errors.append(f"material preset {name!r}: 'final' overrides must be a mapping")
+            else:
+                unknown = set(final) - set(params) - {
+                    "final_roughness_variation",
+                    "final_noise_scale",
+                    "final_subsurface",
+                    "final_subsurface_radius",
+                    "final_anisotropic",
+                    "specular",
+                    "layer_bump",
+                    "layer_scale",
+                    "sheen_weight",
+                    "sheen_roughness",
+                    "speckle",
+                }
+                known = set(params) | {
+                    "final_roughness_variation",
+                    "final_noise_scale",
+                    "final_subsurface",
+                    "final_subsurface_radius",
+                    "final_anisotropic",
+                }
+                if unknown - known:
+                    errors.append(f"material preset {name!r}: unknown final override keys {sorted(unknown - known)}")
+                for key in ("roughness", "metallic", "coat_weight", "sheen_weight", "layer_bump"):
+                    if key in final and not (0.0 <= float(final[key]) <= 1.0):
+                        errors.append(f"material preset {name!r}: final.{key} out of range")
     return errors
+
+
+def final_params(preset: str) -> dict:
+    """Merged preset parameters for the final tier (base + final overrides)."""
+    base = dict(PRESETS[preset])
+    final = base.pop("final", None)
+    if isinstance(final, dict):
+        base.update(final)
+    return base

@@ -17,12 +17,12 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     # Window with garden view on back wall (Australian double-hung with blinds rail).
     P.window(location=(-1.35, 1.86, 1.55), size=(1.3, 1.25), name="OfficeWindow", view="garden")
     # Sheer blind partially lowered.
-    bu.box("Blind", (1.28, 0.004, 0.42), (-1.35, 1.80, 1.92), material=P.M("Blind", "#F1EDE4", roughness=0.8, alpha=0.65))
+    bu.box("Blind", (1.28, 0.004, 0.42), (-1.35, 1.80, 1.92), material=P.M("Blind", "#F1EDE4", roughness=0.8, alpha=0.65, family="fabric"))
 
     # Desk: warm timber top with black hairpin legs.
     top_z = 0.74
-    desk_top = P.bump_material("OfficeDeskTop", "#B58B5E", roughness=0.42, scale=8.0, direction="X", strength=0.18, distortion=2.4, noise_detail=4.0, distance=0.002)
-    legs = P.M("DeskLegs", "#24262A", roughness=0.35, metallic=0.7)
+    desk_top = P.bump_material("OfficeDeskTop", "#B58B5E", roughness=0.42, scale=8.0, direction="X", strength=0.18, distortion=2.4, noise_detail=4.0, distance=0.002, family="wood")
+    legs = P.M("DeskLegs", "#24262A", roughness=0.35, metallic=0.7, family="metal_painted")
     bu.box("DeskTop", (1.8, 0.8, 0.04), (0.0, 1.38, top_z - 0.02), material=desk_top, bevel=0.012)
     for sx in (-0.82, 0.82):
         for sy in (1.05, 1.7):
@@ -51,12 +51,12 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     P.light_switch(location=(1.25, 1.86, 1.15), name="LightSwitch_Office")
 
     # Office chair silhouette (behind camera side, adds context for side views).
-    chair_mat = P.M("ChairFabric", "#3B4046", roughness=0.8)
+    chair_mat = P.M("ChairFabric", "#3B4046", roughness=0.8, family="fabric")
     bu.box("ChairSeat", (0.46, 0.44, 0.08), (0.0, 0.62, 0.48), material=chair_mat, bevel=0.03)
     bu.box("ChairBack", (0.44, 0.07, 0.55), (0.0, 0.42, 0.82), material=chair_mat, bevel=0.03)
-    bu.cylinder("ChairPost", 0.03, 0.36, (0.0, 0.62, 0.28), material=P.M("ChairMetal", "#8A8E92", roughness=0.35, metallic=0.8), segments=16)
+    bu.cylinder("ChairPost", 0.03, 0.36, (0.0, 0.62, 0.28), material=P.M("ChairMetal", "#8A8E92", roughness=0.35, metallic=0.8, family="metal_brushed"), segments=16)
 
-    bu.world_with_colour(scene, colour=(0.09, 0.11, 0.14, 1.0), strength=1.8)
+    P.scene_world(scene, colour=(0.09, 0.11, 0.14, 1.0), strength=1.8, hdri="interior", hdri_strength=0.3)
     bu.area_light("WindowFill", location=(-1.35, 1.5, 1.6), target=(0.0, 1.3, 0.85), energy=420.0, size=1.4, color=(0.92, 0.96, 1.0), temperature=5800)
     bu.area_light("RoomKey", location=(1.4, 0.7, 2.2), target=(0.0, 1.3, 0.85), energy=380.0, size=1.6, color=(1.0, 0.94, 0.86), temperature=4500)
     bu.area_light("DeskRim", location=(0.3, 2.2, 1.9), target=(0.0, 1.35, 0.8), energy=180.0, size=0.8, color=(1.0, 0.9, 0.8))

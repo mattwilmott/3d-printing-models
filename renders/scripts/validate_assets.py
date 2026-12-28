@@ -5,7 +5,7 @@ Runs with the system Python (no bpy required). Exits non-zero when any
 problem is found so it can be wired into pre-commit / CI / Taskfile.
 
 Usage:
-    python3 renders/scripts/validate_assets.py [--manifest PATH] [--json]
+    python3 renders/scripts/validate_assets.py [--manifest PATH] [--json] [--skip-shell] [--skip-stl] [--skip-pbr-hashes]
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from renders.materials import pbr as pbr_lib  # noqa: E402
 from renders.scripts.manifest import load_manifest, validate_manifest  # noqa: E402
 from renders.scripts.stl import STLParseError, parse_stl  # noqa: E402
 from renders.scenes.registry import SCENES  # noqa: E402
@@ -58,11 +59,19 @@ def check_scene_modules() -> list[str]:
     return errors
 
 
-def check_assets(manifest_path: Path, *, stl: bool = True) -> dict:
+def check_assets(manifest_path: Path, *, stl: bool = True, pbr_hashes: bool = True) -> dict:
     errors: list[str] = []
     warnings: list[str] = []
     manifest = load_manifest(manifest_path, repo_root=REPO_ROOT)
     errors.extend(validate_manifest(manifest, check_files=True, check_stl=False))
+
+    assets_report = None
+    try:
+        assets_report = pbr_lib.validate_asset_manifests(manifest.assets_root, verify_hashes=pbr_hashes)
+        errors.extend(assets_report["errors"])
+        warnings.extend(assets_report["warnings"])
+    except Exception as exc:
+        errors.append(f"PBR assets: {exc}")
 
     models_report: list[dict] = []
     for model in manifest.models:
@@ -119,6 +128,7 @@ def check_assets(manifest_path: Path, *, stl: bool = True) -> dict:
         "manifest": str(manifest_path),
         "models": models_report,
         "scenes": sorted(SCENES.keys()),
+        "pbr_assets": assets_report,
         "errors": errors,
         "warnings": warnings,
     }
@@ -131,6 +141,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Validate render manifest, STL assets and scene modules.")
     parser.add_argument("--manifest", default=str(DEFAULT_MANIFEST), help="path to config.yaml")
     parser.add_argument("--skip-stl", action="store_true", help="skip parsing STL contents (faster)")
+    parser.add_argument("--skip-pbr-hashes", action="store_true", help="skip sha256 verification of PBR/HDRI assets")
     parser.add_argument("--json", action="store_true", help="emit JSON report")
     args = parser.parse_args(argv)
 
@@ -139,7 +150,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: manifest not found: {path}", file=sys.stderr)
         return 2
     try:
-        report = check_assets(path, stl=not args.skip_stl)
+        report = check_assets(path, stl=not args.skip_stl, pbr_hashes=not args.skip_pbr_hashes)
     except Exception as exc:  # manifest parse/load errors
         if args.json:
             print(json.dumps({"ok": False, "errors": [str(exc)], "warnings": []}, indent=2))
@@ -152,6 +163,13 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(f"Manifest: {report['manifest']}")
         print(f"Models: {len(report['models'])}, scenes: {len(report['scenes'])}")
+        assets = report.get("pbr_assets") or {}
+        if assets:
+            mb = assets.get("total_bytes", 0) / (1024 * 1024)
+            print(
+                f"PBR assets: {len(assets.get('families') or {})} families, "
+                f"{len(assets.get('hdris') or {})} HDRIs, {mb:.1f} MiB ({assets.get('assets_root')})"
+            )
         for m in report["models"]:
             print(f"  - {m['id']}: {len(m['parts'])} part(s), {len(m['scenes'])} scene(s), {len(m['curated'])} curated")
             for p in m["parts"]:

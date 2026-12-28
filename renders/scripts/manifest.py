@@ -98,6 +98,8 @@ class Manifest:
     tiers: dict[str, dict[str, Any]]
     printers: dict[str, dict[str, Any]]
     models: list[Model]
+    assets: dict[str, Any] = field(default_factory=dict)
+    assets_root: Path = field(default_factory=Path)
 
     def model_ids(self) -> list[str]:
         return [m.id for m in self.models]
@@ -178,6 +180,8 @@ def load_manifest(path: str | Path, repo_root: Path | None = None) -> Manifest:
         merged.update(cfg or {})
         tiers[name] = merged
     printers = dict(raw.get("printers") or {})
+    assets = dict(raw.get("assets") or {})
+    assets_root = (root / str(assets.get("root") or "renders/assets")).resolve()
 
     models: list[Model] = []
     for entry in raw.get("models") or []:
@@ -230,6 +234,8 @@ def load_manifest(path: str | Path, repo_root: Path | None = None) -> Manifest:
         tiers=tiers,
         printers=printers,
         models=models,
+        assets=assets,
+        assets_root=assets_root,
     )
 
 
@@ -239,7 +245,13 @@ def validate_manifest(manifest: Manifest, check_files: bool = True, check_stl: b
     errors.extend(validate_presets())
 
     valid_materials = set(validate_materials())
+    pbr_default = manifest.defaults.get("pbr", "final")
+    valid_pbr_defaults = {"final", "always", "all", "off", "false", "no", "none", "disabled", "true", "yes", "on"}
+    if not isinstance(pbr_default, bool) and str(pbr_default).strip().lower() not in valid_pbr_defaults:
+        errors.append(f"defaults.pbr must be 'final', 'always', 'off' or a bool, got {pbr_default!r}")
     for name, tier in manifest.tiers.items():
+        if "pbr" in tier and not isinstance(tier["pbr"], bool):
+            errors.append(f"tier {name!r}: pbr must be true or false, got {tier['pbr']!r}")
         res = tier.get("resolution")
         if not (isinstance(res, (list, tuple)) and len(res) == 2 and all(isinstance(v, int) and v > 0 for v in res)):
             errors.append(f"tier {name!r}: resolution must be [width, height] positive ints, got {res!r}")
@@ -251,6 +263,13 @@ def validate_manifest(manifest: Manifest, check_files: bool = True, check_stl: b
         dims = (cfg or {}).get("build_plate_mm")
         if not (isinstance(dims, (list, tuple)) and len(dims) == 2):
             errors.append(f"printer {pid!r}: build_plate_mm must be [x, y]")
+
+    for key in ("pbr_manifest", "hdri_manifest"):
+        rel = manifest.assets.get(key)
+        if rel is not None:
+            candidate = manifest.assets_root / str(rel)
+            if check_files and not candidate.is_file():
+                errors.append(f"assets.{key} not found: {candidate}")
 
     seen_ids: set[str] = set()
     for m in manifest.models:

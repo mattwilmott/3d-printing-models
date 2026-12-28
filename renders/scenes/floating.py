@@ -11,7 +11,16 @@ from renders.scripts import blender_utils as bu
 
 def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     params = params or {}
-    bu.world_with_gradient(scene, top=(0.02, 0.024, 0.03, 1.0), bottom=(0.16, 0.18, 0.2, 1.0), strength=1.0)
+    if P.is_pbr_enabled():
+        bu.world_with_hdri(
+            scene,
+            "studio_softbox",
+            strength=0.4,
+            background=(0.09, 0.1, 0.115, 1.0),
+            assets_root=P.pbr_context().get("assets_root"),
+        )
+    else:
+        bu.world_with_gradient(scene, top=(0.02, 0.024, 0.03, 1.0), bottom=(0.16, 0.18, 0.2, 1.0), strength=1.0)
 
     # Large shadow catcher plane below the product, fading to the background.
     floor = bu.plane("ShadowFloor", (8.0, 8.0), location=(0.0, 0.0, 0.0), material=P.M("ShadowFloorMat", "#272A2E", roughness=0.85))

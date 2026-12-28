@@ -276,6 +276,92 @@ def world_with_gradient(scene: bpy.types.Scene, top=(0.02, 0.03, 0.05, 1.0), bot
     return world
 
 
+def world_with_hdri(
+    scene: bpy.types.Scene,
+    name: str = "studio_softbox",
+    *,
+    strength: float = 1.0,
+    rotation_deg: float = 0.0,
+    background: tuple | None = None,
+    assets_root=None,
+):
+    """HDRI environment world (final tier).
+
+    ``name`` is a key from ``renders/assets/hdri/manifest.yaml`` (or a direct
+    path to an .hdr/.exr). Returns the World, or ``None`` when the HDRI asset
+    is unavailable so callers can keep their existing procedural world.
+    """
+    from pathlib import Path as _Path
+
+    from renders.materials import pbr as _pbr
+
+    if name is None:
+        return None
+    candidate = _Path(str(name))
+    path = None
+    if candidate.suffix.lower() in (".hdr", ".exr") and candidate.is_file():
+        path = candidate
+        resolved_name = candidate.stem
+    else:
+        try:
+            manifest = _pbr.load_hdri_manifest(assets_root)
+        except Exception:
+            return None
+        entry = (manifest.get("hdris") or {}).get(str(name))
+        if not entry or not entry.get("exists"):
+            return None
+        if not _Path(entry["path"]).is_file():
+            return None
+        path = _Path(entry["path"])
+        resolved_name = str(name)
+
+    try:
+        image = bpy.data.images.load(str(path), check_existing=True)
+    except Exception:
+        return None
+    try:
+        image.colorspace_settings.name = "Linear Rec.709"
+    except TypeError:
+        try:
+            image.colorspace_settings.name = "Linear"
+        except TypeError:
+            pass
+
+    world = bpy.data.worlds.new(f"HDRIWorld_{resolved_name}")
+    scene.world = world
+    nt = world.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputWorld")
+    bg = nt.nodes.new("ShaderNodeBackground")
+    bg.inputs["Strength"].default_value = float(strength)
+    env = nt.nodes.new("ShaderNodeTexEnvironment")
+    env.image = image
+    env.projection = "EQUIRECTANGULAR"
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    mapping = nt.nodes.new("ShaderNodeMapping")
+    mapping.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(float(rotation_deg)))
+    nt.links.new(coord.outputs["Generated"], mapping.inputs["Vector"])
+    nt.links.new(mapping.outputs["Vector"], env.inputs["Vector"])
+    nt.links.new(env.outputs["Color"], bg.inputs["Color"])
+    if background is not None:
+        # Light the scene with the HDRI but keep a flat backdrop for camera rays
+        # (e.g. seamless studio sweep / lifelike interior backdrop).
+        cam_bg = nt.nodes.new("ShaderNodeBackground")
+        cam_bg.inputs["Color"].default_value = tuple(float(c) for c in background)
+        cam_bg.inputs["Strength"].default_value = 1.0
+        path = nt.nodes.new("ShaderNodeLightPath")
+        mix = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(path.outputs["Is Camera Ray"], mix.inputs["Fac"])
+        nt.links.new(bg.outputs["Background"], mix.inputs[1])
+        nt.links.new(cam_bg.outputs["Background"], mix.inputs[2])
+        nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
+    else:
+        nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
+    world["renders_hdri"] = resolved_name
+    world["renders_hdri_path"] = str(path)
+    return world
+
+
 def area_light(name: str, location, target=None, energy: float = 100.0, size: float = 2.0, size_y: float | None = None, color=(1.0, 1.0, 1.0), temperature: float | None = None, spread: float | None = None, rotation=None) -> bpy.types.Object:
     data = bpy.data.lights.new(name, "AREA")
     data.energy = energy

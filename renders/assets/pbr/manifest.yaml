@@ -1,0 +1,560 @@
+version: 1
+defaults:
+  projection: box
+  resolution: 1k
+families:
+  plastic:
+    label: Fine satin polymer grain
+    description: clean polymer micro-grain for PETG/PLA/ABS props and printed plastic
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/polystyrene
+    license: CC0-1.0
+    authors: &id001
+    - Dario Barresi
+    - Dimitrios Savva
+    resolution: 1k
+    tintable: true
+    scale_hint: 12.0
+    maps:
+      albedo:
+        file: albedo.jpg
+        bytes: 623314
+        sha256: 9dc9b2b6ef7767c81799db7ef170b8924a85339e1a30b16986aa96667c5ca4bb
+      normal:
+        file: normal.jpg
+        bytes: 1020329
+        sha256: f9d739a05cc4d09230703cb1d831bb4c0334fed4b258490b1c453461acf7b574
+      roughness:
+        file: roughness.jpg
+        bytes: 315038
+        sha256: 5374d3ea09f2f7b4e1cd3c4cf19adc542f9622a3a5f1dae07c75502b4a080035
+      ao:
+        file: ao.jpg
+        bytes: 977450
+        sha256: 382effb6820fd578789de3e9ff06a1db342f4e00967dc294b4eacebd4a42aab2
+    mean_luminance: 0.868
+    luminance_std: 0.022
+  plastic_matte:
+    label: Matte polymer grain
+    description: fine matte polymer micro-grain for matte filament props and housings
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/polystyrene
+    license: CC0-1.0
+    authors: *id001
+    resolution: 1k
+    tintable: true
+    scale_hint: 14.0
+    maps:
+      albedo:
+        file: albedo.jpg
+        bytes: 623314
+        sha256: 9dc9b2b6ef7767c81799db7ef170b8924a85339e1a30b16986aa96667c5ca4bb
+      normal:
+        file: normal.jpg
+        bytes: 1020329
+        sha256: f9d739a05cc4d09230703cb1d831bb4c0334fed4b258490b1c453461acf7b574
+      roughness:
+        file: roughness.jpg
+        bytes: 315038
+        sha256: 5374d3ea09f2f7b4e1cd3c4cf19adc542f9622a3a5f1dae07c75502b4a080035
+      ao:
+        file: ao.jpg
+        bytes: 977450
+        sha256: 382effb6820fd578789de3e9ff06a1db342f4e00967dc294b4eacebd4a42aab2
+    mean_luminance: 0.868
+    luminance_std: 0.022
+  wood:
+    label: Plywood / timber
+    description: pale plywood grain
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/plywood
+    license: CC0-1.0
+    authors:
+    - Rob Tuytel
+    resolution: 1k
+    tintable: true
+    scale_hint: 1.0
+    maps:
+      albedo:
+        file: albedo.jpg
+        bytes: 882059
+        sha256: 800905650fc6cab2fe7c77c41851f8ea89669f1287ad5ce67c48f435654c0af8
+      normal:
+        file: normal.jpg
+        bytes: 648222
+        sha256: a0d8459eb2586435790225440319586775c9b7dff8441062e077501fd0811e53
+      roughness:
+        file: roughness.jpg
+        bytes: 729997
+        sha256: c4600551fa90bf1222de07b5d92e09456501f0449a4f315c203770bfcbd97aaf
+      ao:
+        file: ao.jpg
+        bytes: 785882
+        sha256: 6256ea39cf78628d333858ae823d226ff730d7a4713c35bdf88caebccbb17f1b
+    mean_luminance: 0.396
+    luminance_std: 0.052
+  plaster_paint:
+    label: Painted plaster wall
+    description: interior painted plaster
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/painted_plaster_wall
+    license: CC0-1.0
+    authors:
+    - Amal Kumar
+    resolution: 1k
+    tintable: true
+    scale_hint: 1.0
+    maps:
+      albedo:
+        file: albedo.jpg
+        bytes: 686726
+        sha256: 440310f05af089f2c93353167573403cbc3f805948203237b5d26431eeb9e19c
+      normal:
+        file: normal.jpg
+        bytes: 900461
+        sha256: 8eb01647d126eb5341e2c325821ad48c8ca11349dbef53447c95422c5d91cc9d
+      roughness:
+        file: roughness.jpg
+        bytes: 354762
+        sha256: e0564c297b22ab1cf4ef02a82157b84ce3b92eb4fd49d9c64b7256a8b300af82
+      ao:
+        file: ao.jpg
+        bytes: 555806
+        sha256: 4f2080ec7cf0f30b3947c54e707507802acb1b4247afc8cdd35f60d34b54e4a0
+    mean_luminance: 0.644
+    luminance_std: 0.027
+  tile:
+    label: Ceramic floor tiles
+    description: indoor ceramic tile
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/floor_tiles_06
+    license: CC0-1.0
+    authors:
+    - Rob Tuytel
+    resolution: 1k
+    tintable: true
+    scale_hint: 1.0
+    maps:
+      albedo:
+        file: albedo.jpg
+        bytes: 356257
+        sha256: ac159ca6072e30dd9d5c65e2d6eae7bb55a7dc9f06e6d141e9119390563511c2
+      normal:
+        file: normal.jpg
+        bytes: 121299
+        sha256: efaff964d5688dd52ea3b876d5dac63ffee76d8d7270e30c11c81095246d5fdd
+      roughness:
+        file: roughness.jpg
+        bytes: 114013
+        sha256: 9c1996177892f220bcfdbc44675d0cd404482cfa80b1c577c7bcc100637ef8b6
+      ao:
+        file: ao.jpg
+        bytes: 196815
+        sha256: b83b09eb794060185d73d6395b87d2df411830b11073474a8e330d373e86ee45
+    mean_luminance: 0.444
+    luminance_std: 0.093
+  metal_brushed:
+    label: Corrugated / profiled steel
+    description: Colorbond-style profiled metal (tinted)
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/corrugated_iron
+    license: CC0-1.0
+    authors:
+    - Dimitrios Savva
+    - Jenelle van Heerden
+    resolution: 1k
+    tintable: true
+    scale_hint: 1.0
+    maps:
+      albedo:
+        file: albedo.jpg
+        bytes: 719557
+        sha256: 7f3649dd0d056a55a910146f09b1d5298370696a90f511a255fb4c5715bb4b58
+      normal:
+        file: normal.jpg
+        bytes: 755185
+        sha256: e98b839ae681ba929eb80f07348c70d0731b48239abe69268effab18420cd271
+      roughness:
+        file: roughness.jpg
+        bytes: 455677
+        sha256: 1addcfc0210fc101f9f12c8e4dbd7a7d2642a5ef76699a8a485f00b5476af357
+      ao:
+        file: ao.jpg
+        bytes: 226032
+        sha256: bbdbe1a1151a2868b9421845c42c171f0b377692dea0a5037884ba8315b0a780
+      metal:
+        file: metal.jpg
+        bytes: 251113
+        sha256: 9891bffb56bc778aa71568e7d050f4cd0c4b7a90e31b8e57340dec50255f6f70
+    mean_luminance: 0.692
+    luminance_std: 0.037
+  metal_painted:
+    label: Painted metal
+    description: painted sheet metal (tinted)
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/painted_metal_shutter
+    license: CC0-1.0
+    authors:
+    - Charlotte Baglioni
+    - Dario Barresi
+    - Rico Cilliers
+    resolution: 1k
+    tintable: true
+    scale_hint: 1.0
+    maps:
+      albedo:
+        file: albedo.jpg
+        bytes: 627333
+        sha256: 278394aabcb5a5bd560d9904358682acc5af23666b22bd1f12558789da4aa4d2
+      normal:
+        file: normal.jpg
+        bytes: 730726
+        sha256: 7545d778669c55e3e9bdc89355ce7190077c3ffdfb324e988ff9803a5bae5a46
+      roughness:
+        file: roughness.jpg
+        bytes: 547880
+        sha256: bb32b8783a96b33e5807ecfdc242b69a08f0aeec4e0609f5dc9be62890ed88f2
+      ao:
+        file: ao.jpg
+        bytes: 263990
+        sha256: 21680c30033442ed5c0fa2424ec1f397acfcc7896016d02eb5b98b19aab5d8b7
+    mean_luminance: 0.512
+    luminance_std: 0.056
+  fabric:
+    label: Linen weave
+    description: woven linen fabric
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/rough_linen
+    license: CC0-1.0
+    authors:
+    - Rico Cilliers
+    - colormass
+    resolution: 1k
+    tintable: true
+    scale_hint: 3.0
+    maps:
+      albedo:
+        file: albedo.jpg
+        bytes: 835801
+        sha256: 04897d7611d7390ddf5b2c6f7273f448dfc48341fdbd1f4f207fa30b331d7f57
+      normal:
+        file: normal.jpg
+        bytes: 916843
+        sha256: e2402166d1a489f7414814e69e1836ab672aa24e30bec2d41fea356f81687e53
+      roughness:
+        file: roughness.jpg
+        bytes: 1083725
+        sha256: 734ad6718841a6e296aacaa6e9ee2e1686eed5f62bb8d71c915c5605e162bcb4
+      ao:
+        file: ao.jpg
+        bytes: 1053808
+        sha256: 05076a86deb0d7e60e722f746339a2598c3449e4fc013ac4ad63edebf1f16420
+      metal:
+        file: metal.jpg
+        bytes: 434497
+        sha256: d7bd65fd2aaf5e7c4dc1a2379982a16f7eb5f81f62b170a66ece8542fc496bf9
+    mean_luminance: 0.659
+    luminance_std: 0.043
+  carpet:
+    label: Carpet pile
+    description: loop-pile carpet (tinted)
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/dirty_carpet
+    license: CC0-1.0
+    authors:
+    - Rohit Seervi
+    resolution: 1k
+    tintable: true
+    scale_hint: 1.0
+    maps:
+      albedo:
+        file: albedo.jpg
+        bytes: 978020
+        sha256: b0ef2b248cb7dfa1d33f1b2215fb3b83e815527d4091a2c3a423bdcd63bef60a
+      normal:
+        file: normal.jpg
+        bytes: 1089297
+        sha256: ba96f6f098ac64456f4cc310469200ff702596a9070d2553f990da8f7b86d29f
+      roughness:
+        file: roughness.jpg
+        bytes: 434062
+        sha256: a2e13692bd7e5af9875150130ce9904c11879e693e70753d417b93121cf65be4
+      ao:
+        file: ao.jpg
+        bytes: 1157894
+        sha256: 36222745d86f5b94be98f2bd03cb1d7aa653e0cf5167c100b13a27b26ded9fbd
+    mean_luminance: 0.186
+    luminance_std: 0.064
+  concrete:
+    label: Smooth concrete
+    description: smooth concrete floor/slab
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/smooth_concrete_floor
+    license: CC0-1.0
+    authors:
+    - Dimitrios Savva
+    resolution: 1k
+    tintable: true
+    scale_hint: 1.0
+    maps:
+      albedo:
+        file: albedo.jpg
+        bytes: 861674
+        sha256: 079587ae48fb3e2bfb0d0f9209eb75dc26ee30e213403d96377a30f6f6955092
+      normal:
+        file: normal.jpg
+        bytes: 529251
+        sha256: 588bdbcc16b8dfa2869a2c154c076a419abb8ed83284691c2dffdddfcf20cc0c
+      roughness:
+        file: roughness.jpg
+        bytes: 488628
+        sha256: 89082ede1efd3a60fd600a49e381a5822c89ee3bf75456ad883b3057190042a5
+      ao:
+        file: ao.jpg
+        bytes: 634750
+        sha256: 8cff430f78e39328e12454f9932e89b49430288875d36a72a5ea2adce19f10c4
+    mean_luminance: 0.251
+    luminance_std: 0.038
+  rubber:
+    label: Rubber
+    description: fine rubber grain
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/rubber_tiles
+    license: CC0-1.0
+    authors:
+    - Amal Kumar
+    resolution: 1k
+    tintable: true
+    scale_hint: 10.0
+    maps:
+      albedo:
+        file: albedo.jpg
+        bytes: 351085
+        sha256: 07c66caf17f14b1eae8a60bfd11a3b00a88af0101d51aab370609a2f13bb8c04
+      normal:
+        file: normal.jpg
+        bytes: 477716
+        sha256: 9d030b6b52c039af437e5bd58590bf0b8abfbead85c02567211a341d292e5aa5
+      roughness:
+        file: roughness.jpg
+        bytes: 590975
+        sha256: a5b1f7f48bcb1d7d4d6ac87e19a0566a58b097e29292704649c46da60dc207a4
+      ao:
+        file: ao.jpg
+        bytes: 294901
+        sha256: 47c711325701606fe01cebff7bc5a112c0bc2f1bd9ebc3563f6f6e3c8ad057e9
+    mean_luminance: 0.129
+    luminance_std: 0.009
+  grass:
+    label: Lawn grass
+    description: leafy lawn grass
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/leafy_grass
+    license: CC0-1.0
+    authors:
+    - Charlotte Baglioni
+    resolution: 1k
+    tintable: false
+    scale_hint: 1.0
+    maps:
+      albedo:
+        file: albedo.jpg
+        bytes: 1195394
+        sha256: cfa40bc9d9417d1852db8753a8d5917f110c40101179f63543c382e39bc05e4a
+      normal:
+        file: normal.jpg
+        bytes: 1466049
+        sha256: 832328216adc0a7e1f70a31d5ee48c9ab7f2152d83816122736cf42ac4b2ebd6
+      roughness:
+        file: roughness.jpg
+        bytes: 511385
+        sha256: 0c2a1d91aacb8e54a496051b59854e51e456fe858abeade778e308359ef16463
+      ao:
+        file: ao.jpg
+        bytes: 1056302
+        sha256: 0a53eeb9a89531b5d2ceb42f5d86f320396612844dc376c8f0d6d93d6e14cefa
+    mean_luminance: 0.52
+    luminance_std: 0.076
+  sand:
+    label: Beach sand
+    description: fine sand
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/sand_01
+    license: CC0-1.0
+    authors:
+    - Rob Tuytel
+    resolution: 1k
+    tintable: true
+    scale_hint: 1.0
+    maps:
+      albedo:
+        file: albedo.jpg
+        bytes: 485088
+        sha256: a73b90eaa6d675ef57e7d48a8cf23e1f412e353ab2e29cf73930b8ecd4e76875
+      normal:
+        file: normal.jpg
+        bytes: 877821
+        sha256: 73984aecdc35b1ffbc322d64b7f8d8165b06970d11f37dd47010609fcb532704
+      roughness:
+        file: roughness.jpg
+        bytes: 189667
+        sha256: ccb179b12c56a9032d60e4f4e2da690b3612a58e1784eb14576372690cdcd1cb
+      ao:
+        file: ao.jpg
+        bytes: 298726
+        sha256: be5fed35a2b259088682241ce4cf1eb0ee5d36b820f520e3f5e7f353bd1f627a
+    mean_luminance: 0.588
+    luminance_std: 0.058
+  bark:
+    label: Eucalyptus bark
+    description: Australian eucalyptus bark
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/eucalyptus_bark
+    license: CC0-1.0
+    authors:
+    - Charlotte Baglioni
+    resolution: 1k
+    tintable: false
+    scale_hint: 1.0
+    maps:
+      albedo:
+        file: albedo.jpg
+        bytes: 799990
+        sha256: f7edbe3c523b59c027c41fd354e56bcacd52161aaeae09997146c459ff154964
+      normal:
+        file: normal.jpg
+        bytes: 1243029
+        sha256: 08d966ab3e5849fa35191ebd33f7dba2f706631cc69c0b365aff07528822663b
+      roughness:
+        file: roughness.jpg
+        bytes: 184106
+        sha256: 412ee939ae93c0cb0569ca5ff3d1f3e4f90f4571155d7066beaf8962a461ec3b
+      ao:
+        file: ao.jpg
+        bytes: 923472
+        sha256: 78c9d57773d6c981eeecfac7bc43bba854b7be883e91b7a24ba6feaf85f70b6f
+    mean_luminance: 0.277
+    luminance_std: 0.039
+  leaves:
+    label: Leaf litter / foliage
+    description: leaf litter ground cover
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/forest_leaves_02
+    license: CC0-1.0
+    authors:
+    - Rob Tuytel
+    resolution: 1k
+    tintable: true
+    scale_hint: 1.0
+    maps:
+      albedo:
+        file: albedo.jpg
+        bytes: 437891
+        sha256: 2bac85cdc76927fa7dc311037bbbc4dfa2633ea56eb0a24c9cabe163a68c9aa5
+      normal:
+        file: normal.jpg
+        bytes: 577163
+        sha256: cf6a40ab24f44d3e891a92a1c252416ed1192af54ac92a5704bdfbda0805e290
+      roughness:
+        file: roughness.jpg
+        bytes: 192523
+        sha256: 3d2163acb9e22801caa4d34cb3e9bb443dfd0e6f2bebbd559c61e9b14f945dd4
+      ao:
+        file: ao.jpg
+        bytes: 436343
+        sha256: b11e01b3c5d1ca4e1d4770f7cde2849e60589e37719f8ea667f607c2a07445ed
+    mean_luminance: 0.45
+    luminance_std: 0.122
+  gravel:
+    label: Gravel
+    description: loose gravel
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/gravel_floor
+    license: CC0-1.0
+    authors:
+    - Jenelle van Heerden
+    - Matterfield
+    resolution: 1k
+    tintable: true
+    scale_hint: 1.0
+    maps:
+      albedo:
+        file: albedo.jpg
+        bytes: 1327302
+        sha256: 4e6ff82988506676cfd8a79ac3e2964af239764c0064d4566040167704c4838d
+      normal:
+        file: normal.jpg
+        bytes: 1538430
+        sha256: a3544e4aa7612a0bf0ea4890093b60c9f360234855d389bb9d408d29b90a7131
+      roughness:
+        file: roughness.jpg
+        bytes: 697340
+        sha256: acf3c8607bcf943ac9f9871e4f57961ce46ea0635232d78af68eebbbf5f62b4b
+      ao:
+        file: ao.jpg
+        bytes: 1113605
+        sha256: 25d27ac15522a2bdf7b0aec753d2a8a3905b02618414675450dec9c329a443f0
+    mean_luminance: 0.538
+    luminance_std: 0.125
+  asphalt:
+    label: Asphalt
+    description: road asphalt
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/asphalt_01
+    license: CC0-1.0
+    authors:
+    - Charlotte Baglioni
+    - Dario Barresi
+    resolution: 1k
+    tintable: false
+    scale_hint: 1.0
+    maps:
+      albedo:
+        file: albedo.jpg
+        bytes: 739513
+        sha256: 99b6f6bdfbd09279f3f550ac9593336df541aa2319537566eeb3e737d8512010
+      normal:
+        file: normal.jpg
+        bytes: 1237059
+        sha256: b745fd20cfb775ae907786ff0ffe200cedf73f3a6ef4e60c637b85b08e0a4f9a
+      roughness:
+        file: roughness.jpg
+        bytes: 344964
+        sha256: 147891957807bb03cc565c9daa8a16a4af7713449a0f475c638f78f833ad0646
+      ao:
+        file: ao.jpg
+        bytes: 1105060
+        sha256: b151d385dd3c6cfe2f6a53caec2a3e7547ad48d59f84a52c1b7cd07b112d506c
+    mean_luminance: 0.318
+    luminance_std: 0.026
+  brick:
+    label: Brick
+    description: standard brick wall
+    source: Poly Haven
+    source_url: https://polyhaven.com/a/brick_wall_001
+    license: CC0-1.0
+    authors:
+    - Dimitrios Savva
+    - Rob Tuytel
+    resolution: 1k
+    tintable: true
+    scale_hint: 1.0
+    maps:
+      albedo:
+        file: albedo.jpg
+        bytes: 574381
+        sha256: 6a1233ec0186703de830354d89f122991e61e67fb67e0846c7eaf6c5aefea902
+      normal:
+        file: normal.jpg
+        bytes: 295279
+        sha256: 8afbe3919308b168a6b7235fe7b930f670cfffa1a34de39ee790d55c9d7bda09
+      roughness:
+        file: roughness.jpg
+        bytes: 211093
+        sha256: a23342b02e6c5af106aaece16130aa9153a801cb1a84d5f3e0d06ce248677f38
+      ao:
+        file: ao.jpg
+        bytes: 269071
+        sha256: 2f3135384946565118afd5b17a36c9535a4946445e6b005b406097c6c719828f
+    mean_luminance: 0.309
+    luminance_std: 0.09

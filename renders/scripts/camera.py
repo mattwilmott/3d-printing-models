@@ -101,6 +101,7 @@ def orbit_position(
 
 # Angle presets used by the manifest and scene modules: (azimuth_deg, elevation_deg).
 ANGLE_PRESETS: dict[str, tuple[float, float]] = {
+    "hero": (38.0, 24.0),
     "three_quarter": (38.0, 24.0),
     "front": (0.0, 10.0),
     "side": (90.0, 10.0),

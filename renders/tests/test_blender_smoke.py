@@ -92,3 +92,58 @@ def test_headless_blender_skip_existing(tmp_path):
     second = _render(tmp_path, *args, "--skip-existing")
     assert second.returncode == 0, second.stdout[-2000:] + second.stderr[-2000:]
     assert png.stat().st_mtime_ns == mtime
+
+
+def test_final_tier_enables_pbr_and_hdri(tmp_path):
+    proc = _render(
+        tmp_path,
+        "--model", "wall-hook",
+        "--scene", "studio_clean",
+        "--angles", "three_quarter",
+        "--tier", "final",
+    )
+    assert proc.returncode == 0, proc.stdout[-2000:] + proc.stderr[-2000:]
+    png = tmp_path / "wall-hook" / "WallHook-Hook" / "studio_clean" / "three_quarter.png"
+    meta = json.loads(png.with_suffix(".json").read_text(encoding="utf-8"))
+    assert meta["tier"] == "final"
+    assert meta["material"]["final"] is True
+    assert meta["material"]["pbr"] is True
+    assert meta["pbr"]["requested"] is True
+    assert meta["pbr"]["enabled"] is True
+    assert meta["pbr"]["families"]
+    assert meta["pbr"]["hdri"] == "studio_softbox"
+
+
+def test_preview_tier_stays_procedural(tmp_path):
+    proc = _render(
+        tmp_path,
+        "--model", "wall-hook",
+        "--scene", "studio_clean",
+        "--angles", "three_quarter",
+        "--tier", "preview",
+    )
+    assert proc.returncode == 0, proc.stdout[-2000:] + proc.stderr[-2000:]
+    png = tmp_path / "wall-hook" / "WallHook-Hook" / "studio_clean" / "three_quarter.png"
+    meta = json.loads(png.with_suffix(".json").read_text(encoding="utf-8"))
+    assert meta["pbr"]["requested"] is False
+    assert meta["pbr"]["enabled"] is False
+    assert meta["material"]["families"] == []
+    assert meta["material"]["hdri"] is None
+
+
+def test_final_tier_falls_back_when_assets_missing(tmp_path):
+    proc = _render(
+        tmp_path,
+        "--model", "wall-hook",
+        "--scene", "studio_clean",
+        "--angles", "three_quarter",
+        "--tier", "final",
+        "--assets-root", str(tmp_path / "no-assets"),
+    )
+    assert proc.returncode == 0, proc.stdout[-2000:] + proc.stderr[-2000:]
+    png = tmp_path / "wall-hook" / "WallHook-Hook" / "studio_clean" / "three_quarter.png"
+    assert png.is_file() and png.stat().st_size > 4096
+    meta = json.loads(png.with_suffix(".json").read_text(encoding="utf-8"))
+    assert meta["pbr"]["requested"] is True
+    assert meta["pbr"]["enabled"] is False
+    assert meta["material"]["pbr"] is False

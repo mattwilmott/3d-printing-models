@@ -10,10 +10,12 @@ north, summer Christmas).
 from __future__ import annotations
 
 import math
+import warnings
 
 import bpy
 from mathutils import Euler, Vector
 
+from renders.materials import pbr
 from renders.materials.filament import emissive_material, simple_material
 from renders.scripts import blender_utils as bu
 
@@ -54,8 +56,229 @@ AUSSIE_CAR = {
 }
 
 
-def M(name: str, colour, **kw) -> bpy.types.Material:
-    """Cached simple material factory."""
+# ---------------------------------------------------------------------------
+# PBR context (final tier)
+# ---------------------------------------------------------------------------
+
+_PBR_CONTEXT: dict = {
+    "enabled": False,
+    "assets_root": None,
+    "manifest": None,
+    "families": set(),
+    "hdri": None,
+}
+_PBR_WARNED: set = set()
+
+
+def configure_pbr(enabled: bool, assets_root=None) -> dict:
+    """Reset PBR usage tracking and load the manifest once when enabled."""
+    requested = bool(enabled)
+    _PBR_CONTEXT["enabled"] = False
+    _PBR_CONTEXT["assets_root"] = assets_root
+    _PBR_CONTEXT["manifest"] = None
+    _PBR_CONTEXT["families"] = set()
+    _PBR_CONTEXT["hdri"] = None
+    _PBR_WARNED.clear()
+    if not requested:
+        return _PBR_CONTEXT
+    try:
+        available, problems = pbr.assets_available(assets_root)
+    except Exception as exc:
+        available, problems = False, [str(exc)]
+    if not available:
+        detail = "; ".join(str(problem) for problem in (problems or [])) or "assets unavailable"
+        _warn_once("assets", f"PBR assets unavailable; using procedural materials ({detail})")
+        return _PBR_CONTEXT
+    try:
+        manifest = pbr.load_pbr_manifest(assets_root)
+    except Exception as exc:
+        _warn_once("assets", f"PBR manifest could not be loaded; using procedural materials ({exc})")
+        return _PBR_CONTEXT
+    _PBR_CONTEXT["manifest"] = manifest
+    _PBR_CONTEXT["enabled"] = True
+    return _PBR_CONTEXT
+
+
+def pbr_context() -> dict:
+    return _PBR_CONTEXT
+
+
+def pbr_used_families() -> list[str]:
+    return sorted(_PBR_CONTEXT.get("families") or ())
+
+
+def pbr_used_hdri() -> str | None:
+    return _PBR_CONTEXT.get("hdri")
+
+
+def is_pbr_enabled() -> bool:
+    return bool(_PBR_CONTEXT.get("enabled"))
+
+
+def _warn_once(key: str, message: str) -> None:
+    if key in _PBR_WARNED:
+        return
+    _PBR_WARNED.add(key)
+    warnings.warn(message, RuntimeWarning, stacklevel=3)
+
+
+def _resolve_family_key(family: str) -> str:
+    manifest = _PBR_CONTEXT.get("manifest")
+    if not manifest:
+        return family
+    try:
+        entry = pbr.resolve_family(manifest, family)
+    except Exception:
+        return family
+    if entry is None:
+        return family
+    families = manifest.get("families") or {}
+    for key, candidate in families.items():
+        if candidate is entry:
+            return str(key)
+    for key, candidate in families.items():
+        try:
+            if candidate == entry:
+                return str(key)
+        except Exception:
+            continue
+    return family
+
+
+def _record_pbr_family(family: str) -> None:
+    resolved = _resolve_family_key(family)
+    families = _PBR_CONTEXT.get("families")
+    if not isinstance(families, set):
+        families = set()
+        _PBR_CONTEXT["families"] = families
+    families.add(resolved)
+
+
+def _try_pbr_material(name: str, family: str, colour, **kwargs) -> bpy.types.Material | None:
+    try:
+        mat = pbr.pbr_material(
+            name,
+            family,
+            colour,
+            assets_root=_PBR_CONTEXT.get("assets_root"),
+            pbr_manifest=_PBR_CONTEXT.get("manifest"),
+            **kwargs,
+        )
+    except Exception as exc:
+        _warn_once(f"family:{family}", f"PBR material {family!r} failed for {name!r}; using procedural fallback ({exc})")
+        return None
+    if mat is None:
+        _warn_once(f"family:{family}", f"PBR material {family!r} unavailable for {name!r}; using procedural fallback")
+        return None
+    _record_pbr_family(family)
+    return mat
+
+
+def _is_transparent_material(colour, kw: dict) -> bool:
+    try:
+        if float(kw.get("alpha", 1.0)) < 1.0:
+            return True
+    except (TypeError, ValueError):
+        pass
+    try:
+        if float(kw.get("transmission", 0.0)) > 0.0:
+            return True
+    except (TypeError, ValueError):
+        pass
+    if isinstance(colour, (tuple, list)) and len(colour) >= 4:
+        try:
+            if float(colour[3]) < 1.0:
+                return True
+        except (TypeError, ValueError):
+            pass
+    return False
+
+
+def _infer_family(name, colour, kind: str = "M") -> str | None:
+    """Conservative name-based PBR family inference for untagged materials."""
+    try:
+        text = name if isinstance(name, str) else str(name)
+    except Exception:
+        return None
+    if not text:
+        return None
+    colour_hex = None
+    try:
+        if isinstance(colour, str):
+            colour_hex = colour.strip().lower()
+    except Exception:
+        colour_hex = None
+    if kind == "bump":
+        if text.startswith("Floor_"):
+            return "wood"
+        if colour_hex is not None and "Floor" in text and colour_hex in {str(v).lower() for v in TIMBER.values()}:
+            return "wood"
+        if text.startswith("Wall_"):
+            return "plaster_paint"
+        if text.startswith("Deck_"):
+            return "wood"
+        if text.startswith("Grass_"):
+            return "grass"
+        if text.startswith("Paving_"):
+            return "concrete"
+        if text.startswith("Fence_"):
+            return "metal_painted"
+        if text.startswith("Weatherboard_"):
+            return "metal_painted"
+        if text.startswith("Colorbond_"):
+            return "metal_painted"
+        if any(tag in text for tag in ("Towel", "BathMat", "BedLinen", "BedDuvet", "BedThrow", "BedRug", "Curtain")):
+            return "fabric"
+        return None
+    if "CarGlass" in text or "WindowGlass" in text:
+        return None
+    if text.startswith("Floor_"):
+        return "wood"
+    if text.startswith("Wall_"):
+        return "plaster_paint"
+    if text.startswith("Skirting") or text.startswith("Ceiling"):
+        return "plaster_paint"
+    if text.startswith("GPO_") or text.startswith("Switch"):
+        return "plastic_matte"
+    if text.startswith("CarPaint"):
+        return "metal_painted"
+    if text.startswith("Tyre"):
+        return "rubber"
+    if text.startswith(("Monitor", "Keyboard", "Mouse")):
+        return "plastic_matte"
+    if text.startswith("Galvanised") or text.startswith("FencePost"):
+        return "metal_brushed"
+    if text.startswith("EucalyptLeaf"):
+        return "leaves"
+    if text.startswith("EucalyptBark"):
+        return "bark"
+    if text.startswith("Cloth_") or any(tag in text for tag in ("Towel", "UmbrellaCanopy", "UmbrellaStripe")):
+        return "fabric"
+    return None
+
+
+def M(name: str, colour, *, family: str | None = None, **kw) -> bpy.types.Material:
+    """Cached prop material factory (PBR on final tier, procedural fallback)."""
+    if not is_pbr_enabled():
+        return simple_material(name, colour, **kw)
+    family_used = family if family is not None else _infer_family(name, colour, "M")
+    if family_used is not None and colour is not None and not _is_transparent_material(colour, kw):
+        mat = _try_pbr_material(
+            name,
+            family_used,
+            colour,
+            roughness=kw.get("roughness"),
+            metallic=kw.get("metallic", 0.0),
+            coat=kw.get("coat", 0.0),
+            sheen=kw.get("sheen", 0.0),
+            specular=kw.get("specular"),
+            transmission=kw.get("transmission", 0.0),
+            ior=kw.get("ior"),
+            emission=kw.get("emission"),
+            emission_strength=kw.get("emission_strength", 0.0),
+        )
+        if mat is not None:
+            return mat
     return simple_material(name, colour, **kw)
 
 
@@ -76,8 +299,24 @@ def bump_material(
     wave: bool = True,
     distance: float = 0.005,
     noise_detail: float = 2.0,
+    family: str | None = None,
 ) -> bpy.types.Material:
     """Simple Principled material with a procedural bump (corrugation, grass, timber grain)."""
+    if is_pbr_enabled():
+        family_used = family if family is not None else _infer_family(name, colour, "bump")
+        if family_used is not None:
+            mat = _try_pbr_material(
+                name,
+                family_used,
+                colour,
+                roughness=roughness,
+                metallic=metallic,
+                scale=max(0.25, min(6.0, abs(scale) / 40.0)),
+                normal_strength=1.0,
+                bump_scale=max(0.4, min(1.5, strength / 0.4)),
+            )
+            if mat is not None:
+                return mat
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
@@ -199,6 +438,45 @@ def sun_and_sky(scene: bpy.types.Scene, tod: str = "midday", *, sun_scale: float
         color=_linear(preset["colour"])[:3],
     )
     return {"world": world, "sun": sun, "preset": preset, "exposure": preset["exposure"]}
+
+
+def scene_world(
+    scene: bpy.types.Scene,
+    *,
+    colour,
+    strength: float = 1.0,
+    hdri: str | None = None,
+    hdri_strength: float = 0.35,
+    rotation_deg: float = 0.0,
+    keep_background: bool = True,
+):
+    """Configure the scene world: HDRI fill on final tier, flat colour otherwise."""
+    if is_pbr_enabled() and hdri:
+        background = None
+        if keep_background:
+            try:
+                channels = tuple(float(c) for c in colour)[:3]
+                if len(channels) == 3:
+                    background = (
+                        channels[0] * strength,
+                        channels[1] * strength,
+                        channels[2] * strength,
+                        1.0,
+                    )
+            except (TypeError, ValueError):
+                background = None
+        world = bu.world_with_hdri(
+            scene,
+            hdri,
+            strength=hdri_strength,
+            rotation_deg=rotation_deg,
+            background=background,
+            assets_root=_PBR_CONTEXT.get("assets_root"),
+        )
+        if world is not None:
+            _PBR_CONTEXT["hdri"] = hdri
+            return world
+    return bu.world_with_colour(scene, colour=colour, strength=strength)
 
 
 # ---------------------------------------------------------------------------
@@ -344,6 +622,7 @@ def weatherboard_wall(name: str, size, location=(0, 0, 0), colour: str = COLORBO
         strength=0.55,
         wave=True,
         distance=0.004,
+        family="metal_painted",
     )
     return bu.box(name, size, location=location, material=mat)
 
@@ -359,6 +638,7 @@ def corrugated_wall(name: str, size, location=(0, 0, 0), colour: str = COLORBOND
         strength=0.75,
         wave=True,
         distance=0.004,
+        family="metal_painted",
     )
     return bu.box(name, size, location=location, material=mat)
 
@@ -377,6 +657,7 @@ def colorbond_fence(scene: bpy.types.Scene, *, x0: float = -5.0, x1: float = 5.0
         strength=0.8,
         wave=True,
         distance=0.004,
+        family="metal_painted",
     )
     post_mat = M("FencePost", COLORBOND["monument"], roughness=0.45, metallic=0.35)
     cap_mat = M("FenceCap", COLORBOND["monument"], roughness=0.4, metallic=0.35)
@@ -402,11 +683,25 @@ def grass_plane(scene: bpy.types.Scene, size=(12.0, 12.0), location=(0.0, 0.0, 0
         wave=False,
         noise_detail=4.0,
         distance=0.01,
+        family="grass",
     )
     return bu.plane(name, size, location=location, material=mat)
 
 
 def paving_plane(scene: bpy.types.Scene, size=(6.0, 6.0), location=(0.0, 0.0, 0.0), colour: str = "#B5ADA2", name: str = "Paving", tile: float = 0.5) -> bpy.types.Object:
+    if is_pbr_enabled():
+        mat = bump_material(
+            f"Paving_{colour}",
+            colour,
+            roughness=0.78,
+            metallic=0.0,
+            scale=18.0,
+            strength=0.25,
+            wave=False,
+            distance=0.003,
+            family="concrete",
+        )
+        return bu.plane(name, size, location=location, material=mat)
     mat = bpy.data.materials.new(f"Paving_{colour}")
     mat.use_nodes = True
     nt = mat.node_tree
@@ -435,7 +730,7 @@ def timber_deck(scene: bpy.types.Scene, *, size=(3.2, 2.6), location=(0.0, 0.0, 
     w, d = size
     planks = []
     span, step, count = (w, plank_width + gap, max(1, int(d / (plank_width + gap)))) if direction == "y" else (d, plank_width + gap, max(1, int(w / (plank_width + gap))))
-    mat = bump_material(f"Deck_{colour}", colour, roughness=0.55, scale=9.0, direction="X", strength=0.25, distortion=2.2, noise_detail=4.0, distance=0.002)
+    mat = bump_material(f"Deck_{colour}", colour, roughness=0.55, scale=9.0, direction="X", strength=0.25, distortion=2.2, noise_detail=4.0, distance=0.002, family="wood")
     for i in range(count):
         offset = -span / 2.0 + plank_width / 2.0 + i * step
         if direction == "y":
@@ -489,9 +784,9 @@ def plant_pot(location=(0, 0, 0), scale: float = 1.0, pot_colour: str = "#C97B5A
 def eucalypt(location, height: float = 6.5, seed: int = 1, name: str = "Eucalypt", spread: float = 2.2) -> bpy.types.Object:
     """Gum tree: pale crooked trunk, sparse branches and olive canopy clumps."""
     r = bu.rng(seed)
-    bark = M("EucalyptBark", "#B9AC98", roughness=0.85)
-    bark_dark = M("EucalyptBarkDark", "#7D6F5E", roughness=0.9)
-    leaves = [M(f"EucalyptLeaf_{i}", c, roughness=0.6) for i, c in enumerate(("#6E7F52", "#7F8C5E", "#5A6E48", "#8E9770"))]
+    bark = M("EucalyptBark", "#B9AC98", roughness=0.85, family="bark")
+    bark_dark = M("EucalyptBarkDark", "#7D6F5E", roughness=0.9, family="bark")
+    leaves = [M(f"EucalyptLeaf_{i}", c, roughness=0.6, family="leaves") for i, c in enumerate(("#6E7F52", "#7F8C5E", "#5A6E48", "#8E9770"))]
     objs: list[bpy.types.Object] = []
     parent = bu.new_empty(name, location=location, size=0.5)
     # Trunk in two leaning segments.
@@ -544,7 +839,7 @@ def hills_hoist(location=(0.0, 0.0, 0.0), name: str = "HillsHoist", scale: float
         rad = r.uniform(0.35, 1.0) * arm_len
         x, y = math.cos(a) * rad, math.sin(a) * rad
         w, h = r.uniform(0.32, 0.48), r.uniform(0.4, 0.62)
-        cloth = bu.box(f"{name}_Cloth_{i}", (w, 0.008, h), (x, y, arm_z - 0.22 - h / 2), (0, r.uniform(-0.08, 0.08), a + math.pi / 2), M(f"Cloth_{i}", cloth_cols[i % len(cloth_cols)], roughness=0.85, sheen=0.4))
+        cloth = bu.box(f"{name}_Cloth_{i}", (w, 0.008, h), (x, y, arm_z - 0.22 - h / 2), (0, r.uniform(-0.08, 0.08), a + math.pi / 2), M(f"Cloth_{i}", cloth_cols[i % len(cloth_cols)], roughness=0.85, sheen=0.4, family="fabric"))
         objs.append(cloth)
     for o in objs:
         o.parent = parent

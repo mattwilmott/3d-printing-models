@@ -40,8 +40,8 @@ def _green_material():
 
 
 def _bunker(centre=(2.6, 2.3, 0.03), rx: float = 1.9, ry: float = 1.05):
-    sand = P.bump_material("BunkerSand", "#E7DAB6", roughness=0.95, scale=55.0, strength=0.5, wave=False, noise_detail=4.0, distance=0.01)
-    lip = P.M("BunkerLip", "#6E7F48", roughness=0.9)
+    sand = P.bump_material("BunkerSand", "#E7DAB6", roughness=0.95, scale=55.0, strength=0.5, wave=False, noise_detail=4.0, distance=0.01, family="sand")
+    lip = P.M("BunkerLip", "#6E7F48", roughness=0.9, family="grass")
     bn = bu.new_empty("Bunker", location=centre, size=0.3)
     base = bu.cylinder("BunkerSand", 1.0, 0.05, (0, 0, 0), material=sand, segments=40, bevel=0.03)
     base.scale = (rx, ry, 1.0)
@@ -62,7 +62,7 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     P.grass_plane(scene, size=(60.0, 50.0), location=(0.0, 8.0, 0.0), colour="#748F4D", name="Fairway")
     bu.plane("PuttingGreenSurface", (8.5, 6.2), (0.0, 0.6, 0.012), material=_green_material())
     # Collar fringe around the green.
-    collar = P.M("GreenCollar", "#557A3C", roughness=0.88)
+    collar = P.M("GreenCollar", "#557A3C", roughness=0.88, family="grass")
     bu.box("GreenCollarBack", (9.2, 0.4, 0.03), (0.0, 3.75, 0.008), material=collar, bevel=0.015)
     bu.box("GreenCollarFront", (9.2, 0.35, 0.03), (0.0, -2.55, 0.008), material=collar, bevel=0.015)
 
@@ -70,18 +70,18 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     pin_x, pin_y = 2.55, 2.35
     bu.cylinder("FlagPin", 0.014, 1.9, (pin_x, pin_y, 0.95), material=P.M("FlagPin", "#EDEDE5", roughness=0.35, metallic=0.4), segments=12)
     bu.cylinder("FlagPinCup", 0.055, 0.015, (pin_x, pin_y, 0.02), material=P.M("Cup", "#1E1F20", roughness=0.6), segments=18)
-    flag_mat = P.M("FlagFabric", "#C8322B", roughness=0.75, sheen=0.3)
+    flag_mat = P.M("FlagFabric", "#C8322B", roughness=0.75, sheen=0.3, family="fabric")
     flag = bu.plane("Flag", (0.62, 0.42), (pin_x + 0.32, pin_y, 1.68), (math.radians(90), 0, math.radians(6)), flag_mat)
 
     _bunker()
 
     # Golf bag with trolley and a couple of balls on the green.
-    bag_mat = P.M("GolfBag", "#2A4E6B", roughness=0.7)
-    trim_mat = P.M("GolfBagTrim", "#E6E1D5", roughness=0.65)
+    bag_mat = P.M("GolfBag", "#2A4E6B", roughness=0.7, family="fabric")
+    trim_mat = P.M("GolfBagTrim", "#E6E1D5", roughness=0.65, family="fabric")
     bu.cylinder("GolfBag", 0.15, 0.85, (-2.7, -0.4, 0.46), rotation=(math.radians(6), 0, 0), material=bag_mat, segments=24, bevel=0.03)
     bu.cylinder("GolfBagTop", 0.16, 0.06, (-2.7, -0.45, 0.9), rotation=(math.radians(6), 0, 0), material=trim_mat, segments=24, bevel=0.02)
     bu.box("GolfBagStrap", (0.04, 0.3, 0.05), (-2.57, -0.32, 0.62), material=trim_mat, bevel=0.01)
-    steel = P.M("ClubSteel", "#C0C4C7", roughness=0.25, metallic=0.9)
+    steel = P.M("ClubSteel", "#C0C4C7", roughness=0.25, metallic=0.9, family="metal_brushed")
     grip = P.M("ClubGrip", "#1F2225", roughness=0.7)
     for i in range(5):
         ang = math.radians(-18 + i * 9)
@@ -95,8 +95,8 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     bu.box("PutterHead", (0.12, 0.05, 0.025), (0.66, -1.02, 0.028), rotation=(0, 0, math.radians(24)), material=steel, bevel=0.008)
 
     # Clubhouse roofline and tall eucalypts framing the course.
-    clubhouse = P.M("ClubhouseRender", P.COLORBOND["surfmist"], roughness=0.75)
-    roof = P.M("ClubhouseRoof", P.COLORBOND["deep_ocean"], roughness=0.5, metallic=0.3)
+    clubhouse = P.M("ClubhouseRender", P.COLORBOND["surfmist"], roughness=0.75, family="plaster_paint")
+    roof = P.M("ClubhouseRoof", P.COLORBOND["deep_ocean"], roughness=0.5, metallic=0.3, family="metal_painted")
     bu.box("Clubhouse", (12.0, 6.0, 3.4), (-10.0, 22.0, 1.7), material=clubhouse)
     bu.box("ClubhouseRoof", (13.0, 7.0, 0.4), (-10.0, 22.0, 3.6), material=roof, bevel=0.05)
     for i, (x, y, h, s) in enumerate(((-10.5, 9.5, 9.5, 3), (-6.5, 16.0, 11.0, 7), (8.0, 13.0, 10.0, 5), (12.5, 19.0, 12.0, 13), (0.5, 24.0, 9.0, 17))):
@@ -104,7 +104,7 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
 
     # Low Australian flora bushland fringe.
     for i, (x, y, r) in enumerate(((-5.6, 4.5, 0.55), (-4.4, 6.2, 0.7), (5.4, 6.8, 0.65), (6.4, 4.2, 0.5))):
-        bu.sphere(f"Bush_{i}", r, (x, y, r * 0.55), material=P.M(f"CourseBush_{i}", ["#5D7843", "#6B8350", "#4F6C3B"][i % 3], roughness=0.88), segments=16, rings=10, scale=(1.15, 0.95, 0.75))
+        bu.sphere(f"Bush_{i}", r, (x, y, r * 0.55), material=P.M(f"CourseBush_{i}", ["#5D7843", "#6B8350", "#4F6C3B"][i % 3], roughness=0.88, family="leaves"), segments=16, rings=10, scale=(1.15, 0.95, 0.75))
 
     bu.area_light("GreenFill", location=(-2.0, -2.2, 2.4), target=(0.0, 0.5, 0.4), energy=140.0, size=2.4, color=(0.94, 0.97, 1.0), temperature=6200)
 

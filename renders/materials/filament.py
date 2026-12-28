@@ -51,18 +51,25 @@ def make_filament_material(
     *,
     roughness_scale: float = 1.0,
     bump_scale: float = 1.0,
+    final: bool = False,
 ) -> bpy.types.Material:
     """Build (or reuse) a procedural FDM filament material.
 
     Layer lines run horizontally in object Z (as printed on the build plate)
     using a Wave texture bump; speckle adds carbon-fibre flecks for petg_cf.
+    On the final tier (``final=True``) preset ``final`` overrides add finer
+    layer detail, micro-speckle, roughness variation and subsurface/sheen for
+    more convincing printed plastic (the STL has no UVs so this stays fully
+    object-space procedural).
     """
-    key = ("filament", name, preset, colour, round(roughness_scale, 3), round(bump_scale, 3))
+    key = ("filament", name, preset, colour, round(roughness_scale, 3), round(bump_scale, 3), bool(final))
     if key in _CACHE:
         return _CACHE[key]
     if preset not in PRESETS:
         raise KeyError(f"Unknown filament preset {preset!r}. Valid: {', '.join(PRESETS)}")
-    p = PRESETS[preset]
+    p = dict(PRESETS[preset])
+    if final:
+        p.update(PRESETS[preset].get("final", {}))
     mat, nt, bsdf = _new_material(name)
     base = hex_to_linear_rgba(colour)
 
@@ -135,7 +142,27 @@ def make_filament_material(
         nt.links.new(wave.outputs["Fac"], bump.inputs["Height"])
         nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
-    bsdf.inputs["Roughness"].default_value = min(1.0, max(0.02, float(p["roughness"]) * roughness_scale))
+    base_roughness = min(1.0, max(0.02, float(p["roughness"]) * roughness_scale))
+    if final:
+        # Roughness variation: micro noise modulates the base roughness so
+        # highlights break up like real FDM layers rather than looking CG-smooth.
+        rough_var = float(p.get("final_roughness_variation", 0.0))
+        if rough_var > 0.0:
+            rnoise = nt.nodes.new("ShaderNodeTexNoise")
+            rnoise.inputs["Scale"].default_value = float(p.get("final_noise_scale", 240.0))
+            rnoise.inputs["Detail"].default_value = 3.0
+            rnoise.inputs["Roughness"].default_value = 0.6
+            rcoord = nt.nodes.new("ShaderNodeTexCoord")
+            nt.links.new(rcoord.outputs["Object"], rnoise.inputs["Vector"])
+            rmap = nt.nodes.new("ShaderNodeMapRange")
+            rmap.inputs["To Min"].default_value = max(0.02, base_roughness * (1.0 - rough_var))
+            rmap.inputs["To Max"].default_value = min(1.0, base_roughness * (1.0 + rough_var))
+            nt.links.new(rnoise.outputs["Fac"], rmap.inputs["Value"])
+            nt.links.new(rmap.outputs["Result"], bsdf.inputs["Roughness"])
+        else:
+            bsdf.inputs["Roughness"].default_value = base_roughness
+    else:
+        bsdf.inputs["Roughness"].default_value = base_roughness
     bsdf.inputs["Metallic"].default_value = float(p.get("metallic", 0.0))
     if "IOR" in bsdf.inputs:
         bsdf.inputs["IOR"].default_value = float(p.get("ior", 1.45))
@@ -149,6 +176,24 @@ def make_filament_material(
         bsdf.inputs["Sheen Roughness"].default_value = float(p.get("sheen_roughness", 0.5))
     if "Transmission Weight" in bsdf.inputs:
         bsdf.inputs["Transmission Weight"].default_value = float(p.get("transmission", 0.0))
+    if final:
+        # Translucent PETG/PLA: a touch of subsurface scattering gives thin
+        # walls and highlighted edges their characteristic milky glow.
+        sss = float(p.get("final_subsurface", 0.0))
+        if sss > 0.0 and "Subsurface Weight" in bsdf.inputs:
+            bsdf.inputs["Subsurface Weight"].default_value = sss
+            if "Subsurface Radius" in bsdf.inputs:
+                bsdf.inputs["Subsurface Radius"].default_value = (
+                    float(p.get("final_subsurface_radius", 0.0015)),
+                    float(p.get("final_subsurface_radius", 0.0015)),
+                    float(p.get("final_subsurface_radius", 0.0015)),
+                )
+            if "Subsurface Scale" in bsdf.inputs:
+                bsdf.inputs["Subsurface Scale"].default_value = 0.002
+        # Silk/translucent anisotropic highlight tuning.
+        aniso = float(p.get("final_anisotropic", 0.0))
+        if aniso > 0.0 and "Anisotropic" in bsdf.inputs:
+            bsdf.inputs["Anisotropic"].default_value = aniso
 
     _CACHE[key] = mat
     return mat

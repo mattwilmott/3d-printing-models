@@ -41,6 +41,7 @@ from renders.scripts.camera import (  # noqa: E402
     orbit_position,
     parse_resolution,
 )
+from renders.materials import pbr as pbr_lib  # noqa: E402
 from renders.scripts.manifest import Manifest, ManifestError, load_manifest  # noqa: E402
 from renders.scenes.registry import SCENES, STYLES, get_scene_spec  # noqa: E402
 
@@ -71,6 +72,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--samples", type=int, help="override Cycles samples")
     p.add_argument("--resolution", help="WIDTH (keeps tier aspect) or WIDTHxHEIGHT")
     p.add_argument("--out", help="output root (default: <repo>/renders/out)")
+    pbr_group = p.add_mutually_exclusive_group()
+    pbr_group.add_argument("--pbr", dest="pbr_override", action="store_true", default=None,
+                           help="force PBR/HDRI assets on (default: per-tier manifest setting)")
+    pbr_group.add_argument("--no-pbr", dest="pbr_override", action="store_false",
+                           help="force procedural materials/worlds (disable PBR assets)")
+    p.add_argument("--assets-root", help="override PBR/HDRI assets root (default: manifest assets.root)")
     p.add_argument("--skip-existing", action="store_true", help="skip renders whose PNG already exists")
     p.add_argument("--seed", type=int, help="override base seed from manifest")
     p.add_argument("--dry-run", action="store_true", help="print planned jobs as JSON lines and exit")
@@ -96,6 +103,8 @@ class Job:
     material: str
     colour: str
     scene_params: dict[str, Any] = field(default_factory=dict)
+    pbr_enabled: bool = False
+    assets_root: str = ""
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -113,6 +122,8 @@ class Job:
             "seed": self.seed,
             "material": self.material,
             "colour": self.colour,
+            "pbr_enabled": self.pbr_enabled,
+            "assets_root": self.assets_root,
             "output": str(self.output),
             "sidecar": str(self.output.with_suffix(".json")),
         }
@@ -143,6 +154,12 @@ def resolve_jobs(args: argparse.Namespace, manifest: Manifest) -> list[Job]:
         raise ManifestError("--samples must be positive")
     base_seed = int(args.seed) if args.seed is not None else int(defaults.get("seed", 0))
     out_root = Path(args.out).resolve() if args.out else manifest.output_root
+    assets_root = Path(args.assets_root).resolve() if getattr(args, "assets_root", None) else manifest.assets_root
+    pbr_override = getattr(args, "pbr_override", None)
+    if pbr_override is None:
+        pbr_enabled = pbr_lib.pbr_enabled_for_tier(tier, manifest)
+    else:
+        pbr_enabled = bool(pbr_override)
 
     model_tokens = _split(args.model)
     if not model_tokens:
@@ -243,6 +260,8 @@ def resolve_jobs(args: argparse.Namespace, manifest: Manifest) -> list[Job]:
                             material=material,
                             colour=colour,
                             scene_params=dict(spec.params),
+                            pbr_enabled=pbr_enabled,
+                            assets_root=str(assets_root),
                         )
                     )
     return jobs
@@ -437,7 +456,7 @@ def _assign_material(obj, job: Job):
     from renders.materials.filament import make_filament_material
 
     mat_name = f"Model_{job.material}_{job.colour}"
-    mat = make_filament_material(mat_name, job.material, job.colour)
+    mat = make_filament_material(mat_name, job.material, job.colour, final=job.tier == "final")
     obj.data.materials.clear()
     obj.data.materials.append(mat)
     try:
@@ -508,14 +527,17 @@ def _add_camera(scene, job: Job, meta: dict, bsize: tuple[float, float, float], 
 def render_job(job: Job, manifest: Manifest, commit: str) -> dict:
     import bpy  # type: ignore
 
-    from renders.scripts import blender_utils as bu
     from renders.materials import filament
+    from renders.scenes import _props as P
+    from renders.scripts import blender_utils as bu
 
     model = manifest.model(job.model_id)
     part = model.part(job.part_id)
     t0 = time.time()
     scene = bu.reset_scene()
     filament._clear_cache()
+    pbr_lib.clear_pbr_cache()
+    P.configure_pbr(job.pbr_enabled, job.assets_root or None)
 
     obj, _lo, _hi, size = _import_model(job, part)
     mat = _assign_material(obj, job)
@@ -593,7 +615,21 @@ def render_job(job: Job, manifest: Manifest, commit: str) -> dict:
             "crop": crop,
             "margin": margin,
         },
-        "material": {"preset": job.material, "colour": job.colour, "name": mat.name},
+        "material": {
+            "preset": job.material,
+            "colour": job.colour,
+            "name": mat.name,
+            "final": job.tier == "final",
+            "pbr": bool(P.is_pbr_enabled() and (P.pbr_used_families() or P.pbr_used_hdri())),
+            "families": P.pbr_used_families(),
+            "hdri": P.pbr_used_hdri(),
+        },
+        "pbr": {
+            "requested": bool(job.pbr_enabled),
+            "enabled": P.is_pbr_enabled(),
+            "families": P.pbr_used_families(),
+            "hdri": P.pbr_used_hdri(),
+        },
         "scene_params": job.scene_params,
         "settings": settings,
         "placement": placement,

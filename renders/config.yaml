@@ -11,21 +11,32 @@ repository:
   output_root: "renders/out"
   gallery_root: "renders/gallery"
 
+# Final-tier PBR assets: vendored CC0 image-based texture sets and HDRIs.
+# See renders/assets/CREDITS.md. Paths are relative to the repository root.
+assets:
+  root: "renders/assets"
+  pbr_manifest: "pbr/manifest.yaml"
+  hdri_manifest: "hdri/manifest.yaml"
+
 defaults:
   tier: "preview"
   material: "petg"
   colour: "#D9D4C7"
   angles: ["three_quarter", "front", "side", "top"]
   seed: 20260701
+  # "final" enables PBR + HDRIs on the final tier only ("always" | "off" also valid).
+  pbr: "final"
 
 # Quality tiers. Command line --resolution / --samples override these.
 tiers:
   preview:
     resolution: [960, 720]
     samples: 24
+    pbr: false
   final:
     resolution: [1920, 1440]
     samples: 96
+    pbr: true
 
 # Printer profiles. Dimensions are the nominal build volume in millimetres.
 printers:

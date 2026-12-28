@@ -42,29 +42,29 @@ THEMES = {
 
 
 def _air_vent(name: str, location, rotation=(0.0, 0.0, 0.0), size=(0.16, 0.03, 0.09)):
-    frame = P.M("Dash_VentFrame", "#17191C", roughness=0.45)
-    blade = P.M("Dash_VentBlade", "#3A3E43", roughness=0.4)
+    frame = P.M("Dash_VentFrame", "#17191C", roughness=0.45, family="plastic_matte")
+    blade = P.M("Dash_VentBlade", "#3A3E43", roughness=0.4, family="plastic_matte")
     parent = bu.new_empty(name, location=location, rotation=rotation, size=0.03)
     w, d, h = size
     parts = [
         bu.box(f"{name}_Frame", (w, d, h), (0, 0, 0), material=frame, bevel=0.008),
-        bu.box(f"{name}_Cavity", (w - 0.02, d * 0.6, h - 0.02), (0, -d * 0.4, 0), material=P.M("Dash_VentCavity", "#070808", roughness=0.9)),
+        bu.box(f"{name}_Cavity", (w - 0.02, d * 0.6, h - 0.02), (0, -d * 0.4, 0), material=P.M("Dash_VentCavity", "#070808", roughness=0.9, family="plastic_matte")),
     ]
     for i in range(4):
         z = -h / 2 + 0.016 + i * (h - 0.032) / 3
         parts.append(bu.box(f"{name}_Slat_{i}", (w - 0.03, 0.014, 0.007), (0, -d * 0.65, z), (math.radians(22), 0, 0), blade))
-    parts.append(bu.box(f"{name}_Tang", (0.012, 0.012, h * 0.6), (0, -d * 0.75, 0), material=P.M("Dash_VentTang", "#565B61", roughness=0.35)))
+    parts.append(bu.box(f"{name}_Tang", (0.012, 0.012, h * 0.6), (0, -d * 0.75, 0), material=P.M("Dash_VentTang", "#565B61", roughness=0.35, family="plastic_matte")))
     for o in parts:
         o.parent = parent
     return parent
 
 
 def _instrument_cluster(theme: dict, location):
-    bezel = P.M("Dash_Bezel", "#121416", roughness=0.4)
-    glass = P.M("Dash_ClusterGlass", "#0C1418", roughness=0.08, coat=0.8)
+    bezel = P.M("Dash_Bezel", "#121416", roughness=0.4, family="plastic_matte")
+    glass = P.M("Dash_ClusterGlass", "#0C1418", roughness=0.08, coat=0.8, family="plastic_matte")
     parent = bu.new_empty("Cluster", location=location, size=0.1)
     parts = [
-        bu.box("Cluster_Hood", (0.4, 0.16, 0.1), (0, 0.02, 0.03), material=P.M("Dash_Hood", theme["dash_top"], roughness=0.6), bevel=0.03),
+        bu.box("Cluster_Hood", (0.4, 0.16, 0.1), (0, 0.02, 0.03), material=P.M("Dash_Hood", theme["dash_top"], roughness=0.6, family="plastic_matte"), bevel=0.03),
         bu.box("Cluster_Face", (0.36, 0.03, 0.13), (0, -0.06, 0.0), material=bezel, bevel=0.012),
         bu.box("Cluster_Glass", (0.32, 0.004, 0.1), (0, -0.077, 0.0), material=glass, bevel=0.006),
     ]
@@ -86,7 +86,7 @@ def _centre_stack(theme: dict, location):
     bezel = P.M("Stack_Bezel", "#111315", roughness=0.35, coat=0.2)
     silver = P.M("Stack_Silver", "#A4A9AE", roughness=0.3, metallic=0.75)
     parts = [
-        bu.box("Stack_Frame", (0.42, 0.07, 0.52), (0, 0, 0), material=P.M("Stack_Frame", theme["dash"], roughness=0.55), bevel=0.02),
+        bu.box("Stack_Frame", (0.42, 0.07, 0.52), (0, 0, 0), material=P.M("Stack_Frame", theme["dash"], roughness=0.55, family="plastic_matte"), bevel=0.02),
         bu.box("Stack_ScreenBezel", (0.36, 0.02, 0.24), (0, -0.04, 0.11), material=bezel, bevel=0.012),
         bu.box("Stack_Screen", (0.33, 0.004, 0.205), (0, -0.051, 0.11), material=P.emissive_material("Stack_Screen", theme["screen"], 1.7)),
     ]
@@ -110,7 +110,7 @@ def _centre_stack(theme: dict, location):
 
 
 def _steering_wheel(location, rotation=(math.radians(-68), 0, 0)):
-    leather = P.M("Wheel_Leather", "#1C1D20", roughness=0.62, sheen=0.25)
+    leather = P.M("Wheel_Leather", "#1C1D20", roughness=0.62, sheen=0.25, family="fabric")
     spoke = P.M("Wheel_Spoke", "#3A3E43", roughness=0.4, metallic=0.3)
     badge = P.M("Wheel_Badge", "#B9BEC3", roughness=0.3, metallic=0.7)
     parent = bu.new_empty("Steering", location=location, rotation=rotation, size=0.1)
@@ -130,7 +130,7 @@ def _steering_wheel(location, rotation=(math.radians(-68), 0, 0)):
 
 
 def _seat(theme: dict, name: str, location, width: float = 0.5):
-    fabric = P.M(f"Seat_{theme['seats']}", theme["seats"], roughness=0.85, sheen=0.35)
+    fabric = P.M(f"Seat_{theme['seats']}", theme["seats"], roughness=0.85, sheen=0.35, family="fabric")
     parts = [
         bu.box(f"{name}_Base", (width, 0.5, 0.14), (0, 0, 0.5), material=fabric, bevel=0.045),
         bu.box(f"{name}_Back", (width, 0.14, 0.62), (0, 0.24, 0.85), (math.radians(-12), 0, 0), fabric, bevel=0.05),
@@ -146,8 +146,8 @@ def _console(location):
     silver = P.M("Console_Silver", "#9DA2A7", roughness=0.3, metallic=0.7)
     parts = [
         bu.box("Console_Body", (0.26, 1.05, 0.34), (0, 0.1, 0.31), material=trim, bevel=0.03),
-        bu.box("Console_Top", (0.24, 0.95, 0.03), (0, 0.15, 0.49), material=P.M("Console_Top", "#26292D", roughness=0.45, coat=0.2), bevel=0.012),
-        bu.box("Console_Armrest", (0.24, 0.36, 0.08), (0, -0.28, 0.55), material=P.M("Console_Armrest", "#222528", roughness=0.7, sheen=0.3), bevel=0.03),
+        bu.box("Console_Top", (0.24, 0.95, 0.03), (0, 0.15, 0.49), material=P.M("Console_Top", "#26292D", roughness=0.45, coat=0.2, family="plastic_matte"), bevel=0.012),
+        bu.box("Console_Armrest", (0.24, 0.36, 0.08), (0, -0.28, 0.55), material=P.M("Console_Armrest", "#222528", roughness=0.7, sheen=0.3, family="fabric"), bevel=0.03),
         # Automatic gear selector
         bu.box("Shifter_Gate", (0.08, 0.24, 0.02), (0, 0.4, 0.505), material=silver, bevel=0.008),
         bu.cylinder("Shifter_Stalk", 0.016, 0.13, (0, 0.42, 0.565), material=trim, segments=14),
@@ -168,29 +168,29 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     theme_name = params.get("theme", "patrol")
     theme = THEMES.get(theme_name, THEMES["patrol"])
 
-    dash_mat = P.M(f"Dash_{theme_name}", theme["dash"], roughness=0.62)
-    top_mat = P.bump_material(f"DashTop_{theme_name}", theme["dash_top"], roughness=0.72, scale=70.0, strength=0.18, distance=0.002)
-    trim_mat = P.M("Dash_Trim", theme["trim"], roughness=0.5)
-    accent_mat = P.M("Dash_Accent", theme["accent"], roughness=0.42, metallic=0.25)
-    headliner = P.M("Headliner", "#C9C6BE", roughness=0.9, sheen=0.2)
-    carpet = P.M("CabinCarpet", "#242628", roughness=0.95)
+    dash_mat = P.M(f"Dash_{theme_name}", theme["dash"], roughness=0.62, family="plastic_matte")
+    top_mat = P.bump_material(f"DashTop_{theme_name}", theme["dash_top"], roughness=0.72, scale=70.0, strength=0.18, distance=0.002, family="plastic_matte")
+    trim_mat = P.M("Dash_Trim", theme["trim"], roughness=0.5, family="plastic_matte")
+    accent_mat = P.M("Dash_Accent", theme["accent"], roughness=0.42, metallic=0.25, family="metal_painted")
+    headliner = P.M("Headliner", "#C9C6BE", roughness=0.9, sheen=0.2, family="fabric")
+    carpet = P.M("CabinCarpet", "#242628", roughness=0.95, family="carpet")
 
     # Cabin shell: floor, roof headliner, A/B pillars, doors and windscreen.
     bu.box("CabinFloor", (1.9, 3.4, 0.06), (0.0, 0.2, 0.12), material=carpet)
     bu.box("CabinRoof", (1.86, 3.2, 0.05), (0.0, 0.4, 1.62), material=headliner)
     # Side doors + trims
-    door_mat = P.M("DoorCard", theme["dash"], roughness=0.65)
+    door_mat = P.M("DoorCard", theme["dash"], roughness=0.65, family="plastic_matte")
     for sx in (-0.94, 0.94):
         bu.box(f"Door_{sx}", (0.07, 3.0, 1.35), (sx, 0.3, 0.82), material=door_mat)
         bu.box(f"DoorArmrest_{sx}", (0.1, 0.7, 0.07), (sx * 0.95, 0.1, 0.92), material=P.M("DoorArmrest", theme["trim"], roughness=0.55), bevel=0.02)
         bu.box(f"WindowSill_{sx}", (0.09, 2.4, 0.05), (sx, 0.3, 1.34), material=trim_mat)
     # Interior mirror and A-pillars
-    pillar_mat = P.M("Pillar", theme["trim"], roughness=0.75)
+    pillar_mat = P.M("Pillar", theme["trim"], roughness=0.75, family="fabric")
     bu.box("APillarL", (0.09, 0.09, 1.15), (-0.9, 1.05, 1.25), (math.radians(-22), math.radians(12), 0), pillar_mat, bevel=0.02)
     bu.box("APillarR", (0.09, 0.09, 1.15), (0.9, 1.05, 1.25), (math.radians(-22), math.radians(-12), 0), pillar_mat, bevel=0.02)
     bu.box("Mirror_Stem", (0.03, 0.07, 0.1), (0.0, 1.02, 1.5), material=trim_mat)
     bu.box("Mirror_Housing", (0.24, 0.04, 0.075), (0.0, 0.98, 1.43), material=trim_mat, bevel=0.02)
-    bu.box("Mirror_Glass", (0.21, 0.004, 0.055), (0.0, 0.958, 1.43), material=P.M("MirrorGlass", "#B8C8D2", roughness=0.04, metallic=0.9))
+    bu.box("Mirror_Glass", (0.21, 0.004, 0.055), (0.0, 0.958, 1.43), material=P.M("MirrorGlass", "#B8C8D2", roughness=0.04, metallic=0.9, family="metal_brushed"))
 
     # Windscreen and beyond (bright Australian daylight + car bonnet hint).
     glass = P.M("Windscreen", "#B9D2DE", roughness=0.04, transmission=0.85, alpha=0.22)
@@ -198,7 +198,7 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     bu.box("WindscreenTopTrim", (1.78, 0.05, 0.05), (0.0, 0.86, 1.6), material=trim_mat)
     # Exterior backdrop seen through windscreen: sky plane + garden + road.
     bu.plane("ExteriorSky", (16.0, 8.0), (0.0, 9.5, 3.0), (math.radians(90), 0, 0), P.emissive_material("ExtSky", "#9BC7E8", 0.9))
-    bu.plane("ExteriorGround", (16.0, 8.0), (0.0, 6.0, -0.15), material=P.M("ExtRoad", "#7C7E80", roughness=0.9))
+    bu.plane("ExteriorGround", (16.0, 8.0), (0.0, 6.0, -0.15), material=P.M("ExtRoad", "#7C7E80", roughness=0.9, family="asphalt"))
     for i, x in enumerate((-3.2, -1.4, 1.6, 3.4)):
         P.eucalypt(location=(x, 6.8, -0.1), height=5.0 + (i % 2) * 0.8, seed=50 + i, name=f"ExtGum_{i}")
     P.colorbond_fence(scene, x0=-6.0, x1=6.0, y=7.8, height=1.8, colour=P.COLORBOND["basalt"], name="ExtFence")
@@ -240,7 +240,7 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     bu.text_object("Dash_Badge", theme["badge"], size=0.022, location=(-0.55, 0.468, 0.75), rotation=(math.radians(90), 0, 0), material=accent_mat, extrude=0.001)
 
     # Lighting: bright daylight through windscreen, cabin fill, soft top light.
-    bu.world_with_colour(scene, colour=(0.05, 0.06, 0.07, 1.0), strength=0.7)
+    P.scene_world(scene, colour=(0.05, 0.06, 0.07, 1.0), strength=0.7, hdri="overcast_outdoor", hdri_strength=0.25)
     bu.area_light("WindscreenLight", location=(0.0, 1.0, 1.35), target=(0.0, 0.3, 0.95), energy=260.0, size=1.6, size_y=0.8, color=(0.9, 0.95, 1.0), temperature=6000)
     bu.area_light("CabinFillL", location=(-0.8, -0.9, 1.5), target=(0.0, 0.55, 0.9), energy=45.0, size=1.0, color=(0.86, 0.92, 1.0))
     bu.area_light("CabinFillR", location=(0.8, -0.9, 1.5), target=(0.0, 0.55, 0.9), energy=35.0, size=1.0, color=(1.0, 0.94, 0.86))

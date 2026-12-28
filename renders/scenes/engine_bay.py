@@ -21,12 +21,12 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
 
     # Car body: white 4WD wagon with bonnet raised, viewed from front.
     body_colour = P.AUSSIE_CAR["white"]
-    paint = P.M("BayPaint", body_colour, roughness=0.24, metallic=0.35, coat=0.8)
-    trim = P.M("BayTrim", "#1B1D1F", roughness=0.6)
-    rubber = P.M("BayRubber", "#151617", roughness=0.85)
-    steel = P.M("BaySteel", "#8F9498", roughness=0.35, metallic=0.8)
-    alloy = P.M("BayAlloy", "#AEB4B8", roughness=0.3, metallic=0.9)
-    bay_paint = P.M("BayInnerPaint", "#D9DCDD", roughness=0.4, coat=0.3)
+    paint = P.M("BayPaint", body_colour, roughness=0.24, metallic=0.35, coat=0.8, family="metal_painted")
+    trim = P.M("BayTrim", "#1B1D1F", roughness=0.6, family="plastic_matte")
+    rubber = P.M("BayRubber", "#151617", roughness=0.85, family="rubber")
+    steel = P.M("BaySteel", "#8F9498", roughness=0.35, metallic=0.8, family="metal_brushed")
+    alloy = P.M("BayAlloy", "#AEB4B8", roughness=0.3, metallic=0.9, family="metal_brushed")
+    bay_paint = P.M("BayInnerPaint", "#D9DCDD", roughness=0.4, coat=0.3, family="metal_painted")
     bay_grime = P.M("BayGrime", "#2C2A27", roughness=0.85)
 
     # Main car placed so the engine bay is at the origin, nose towards camera (-Y).
@@ -66,16 +66,16 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
 
     # Engine bay contents: engine block, intake plenum, battery, coolant reservoir, airbox, hoses.
     bay_z = 0.62
-    bu.box("EngineBlock", (0.58, 0.62, 0.46), (-0.12, car_ref[1] - 0.86, bay_z + 0.23), material=P.M("EngineBlock", "#4A4E52", roughness=0.55, metallic=0.55), bevel=0.03)
-    bu.box("ValveCover", (0.46, 0.58, 0.1), (-0.12, car_ref[1] - 0.86, bay_z + 0.52), material=P.M("ValveCover", "#7B8085", roughness=0.4, metallic=0.7), bevel=0.04)
-    bu.box("Plenum", (0.34, 0.52, 0.11), (-0.12, car_ref[1] - 0.86, bay_z + 0.63), material=P.M("Plenum", "#2E3236", roughness=0.5), bevel=0.05)
+    bu.box("EngineBlock", (0.58, 0.62, 0.46), (-0.12, car_ref[1] - 0.86, bay_z + 0.23), material=P.M("EngineBlock", "#4A4E52", roughness=0.55, metallic=0.55, family="metal_painted"), bevel=0.03)
+    bu.box("ValveCover", (0.46, 0.58, 0.1), (-0.12, car_ref[1] - 0.86, bay_z + 0.52), material=P.M("ValveCover", "#7B8085", roughness=0.4, metallic=0.7, family="metal_brushed"), bevel=0.04)
+    bu.box("Plenum", (0.34, 0.52, 0.11), (-0.12, car_ref[1] - 0.86, bay_z + 0.63), material=P.M("Plenum", "#2E3236", roughness=0.5, family="plastic_matte"), bevel=0.05)
     for i in range(4):
         bu.cylinder(f"Runner_{i}", 0.03, 0.2, (-0.28 + i * 0.1, car_ref[1] - 0.86, bay_z + 0.56), material=steel, segments=14)
     # Airbox + intake pipe on the left (RHD: battery on the left/right differs; generic layout).
     bu.box("Airbox", (0.32, 0.32, 0.26), (0.56, car_ref[1] - 0.8, bay_z + 0.13), material=P.M("Airbox", "#26292D", roughness=0.5), bevel=0.03)
     bu.cylinder("IntakePipe", 0.055, 0.46, (0.34, car_ref[1] - 0.86, bay_z + 0.46), (0, math.radians(78), 0), P.M("IntakePipe", "#2B2E32", roughness=0.5), segments=16)
     # Battery with terminals and red/black leads.
-    bu.box("Battery", (0.32, 0.24, 0.24), (-0.6, car_ref[1] - 0.78, bay_z + 0.12), material=P.M("BatteryCase", "#1D1F22", roughness=0.55), bevel=0.02)
+    bu.box("Battery", (0.32, 0.24, 0.24), (-0.6, car_ref[1] - 0.78, bay_z + 0.12), material=P.M("BatteryCase", "#1D1F22", roughness=0.55, family="plastic_matte"), bevel=0.02)
     bu.box("BatteryLabel", (0.2, 0.005, 0.1), (-0.6, car_ref[1] - 0.902, bay_z + 0.15), material=P.M("BatteryLabel", "#D4B33A", roughness=0.5))
     bu.cylinder("BatteryTermNeg", 0.018, 0.03, (-0.72, car_ref[1] - 0.78, bay_z + 0.255), material=P.M("TermNeg", "#1F2A3A", roughness=0.4, metallic=0.6), segments=12)
     bu.cylinder("BatteryTermPos", 0.018, 0.03, (-0.48, car_ref[1] - 0.78, bay_z + 0.255), material=P.M("TermPos", "#8A2420", roughness=0.4, metallic=0.6), segments=12)
@@ -83,14 +83,14 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     bu.box("CoolantTank", (0.26, 0.18, 0.24), (0.62, car_ref[1] - 0.32, bay_z + 0.35), material=P.M("CoolantTank", "#D8E2E6", roughness=0.2, alpha=0.55), bevel=0.02)
     bu.box("Coolant", (0.22, 0.14, 0.12), (0.62, car_ref[1] - 0.32, bay_z + 0.29), material=P.M("Coolant", "#E07A2E", roughness=0.2, alpha=0.75))
     # Radiator + cowl.
-    bu.box("Radiator", (1.1, 0.06, 0.5), (0.0, car_ref[1] - 1.48, bay_z + 0.3), material=P.M("Radiator", "#2A2D30", roughness=0.7, metallic=0.4), bevel=0.01)
+    bu.box("Radiator", (1.1, 0.06, 0.5), (0.0, car_ref[1] - 1.48, bay_z + 0.3), material=P.M("Radiator", "#2A2D30", roughness=0.7, metallic=0.4, family="metal_painted"), bevel=0.01)
     bu.cylinder("RadiatorHose", 0.032, 0.4, (-0.28, car_ref[1] - 1.3, bay_z + 0.5), (math.radians(20), math.radians(80), 0), rubber, segments=14)
 
     # Bonnet propped open above the bay, hinged at the windscreen side.
     bonnet = bu.box("Bonnet", (1.78, 1.5, 0.04), (0.0, car_ref[1] - 0.8, 0.0), material=paint, bevel=0.02)
     bonnet.location = (0.0, car_ref[1] - 0.36, 1.72)
     bonnet.rotation_euler = (math.radians(-42), 0, 0)
-    bu.box("BonnetLiner", (1.6, 1.32, 0.02), (0.0, 0.0, 0.032), material=P.M("BonnetLiner", "#1E2022", roughness=0.9)).parent = bonnet
+    bu.box("BonnetLiner", (1.6, 1.32, 0.02), (0.0, 0.0, 0.032), material=P.M("BonnetLiner", "#1E2022", roughness=0.9, family="fabric")).parent = bonnet
     bu.cylinder("BonnetStrut", 0.012, 0.72, (0.66, car_ref[1] - 1.0, 1.2), (math.radians(-52), 0, 0), steel, segments=10)
 
     # Warm engine-bay work light + sky fill.

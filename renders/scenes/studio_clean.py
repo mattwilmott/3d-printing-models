@@ -16,7 +16,7 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     """Seamless white sweep with three-point studio lighting and a floating look."""
     params = params or {}
     # Cyclorama: floor curving up into a back wall, built as a single swept profile.
-    sweep_mat = P.M("Cyclorama", "#EDEBE6", roughness=0.72, specular=0.35)
+    sweep_mat = P.M("Cyclorama", "#EDEBE6", roughness=0.72, specular=0.35, family="plaster_paint")
     points = [(-3.5, 0.0), (1.4, 0.0)]
     radius = 0.9
     for i in range(1, 13):
@@ -40,7 +40,7 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     bu.link(cyc)
 
     # Subtle product plinth (plinth gives shadow catcher a clean contact point).
-    plinth_mat = P.M("Plinth", "#F6F4EF", roughness=0.55)
+    plinth_mat = P.M("Plinth", "#F6F4EF", roughness=0.55, family="plaster_paint")
     plinth_r = 0.42
     plinth = bu.cylinder("Plinth", plinth_r, 0.05, location=(0.0, 0.26, 0.025), material=plinth_mat, segments=64, bevel=0.006)
     bu.shade_smooth(plinth, 50)
@@ -55,7 +55,7 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     bu.area_light("RimStrip", location=(0.4, 2.2, 1.8), target=(0.0, 0.26, 0.35), energy=300.0, size=0.5, size_y=1.6, color=(1.0, 0.95, 0.88))
     bu.area_light("TopStrip", location=(0.0, 0.26, 3.0), target=(0.0, 0.26, 0.3), energy=180.0, size=1.4, size_y=0.4, color=(1.0, 1.0, 1.0))
 
-    bu.world_with_colour(scene, colour=(0.045, 0.047, 0.052, 1.0), strength=1.0)
+    P.scene_world(scene, colour=(0.045, 0.047, 0.052, 1.0), strength=1.0, hdri="studio_softbox", hdri_strength=0.45)
 
     return scene_meta(
         slot=(0.0, 0.26, 0.064),

@@ -13,8 +13,8 @@ from renders.scripts import blender_utils as bu
 
 def _pool_shell(scene: bpy.types.Scene):
     """Concrete pool shell, tiled waterline and ripple water surface."""
-    shell = P.M("PoolConcrete", "#C9C3B7", roughness=0.8)
-    tile = P.M("PoolTile", "#3C7C95", roughness=0.3)
+    shell = P.M("PoolConcrete", "#C9C3B7", roughness=0.8, family="concrete")
+    tile = P.M("PoolTile", "#3C7C95", roughness=0.3, family="tile")
     water = P.pool_water(scene, size=(4.4, 7.6), location=(0.0, 0.9, 0.06), name="PoolWater")
     # Coping stones around the pool edge.
     parts = [
@@ -29,7 +29,7 @@ def _pool_shell(scene: bpy.types.Scene):
     # Steps and handrail at the shallow end.
     for i, z in enumerate((0.03, -0.12, -0.3)):
         bu.box(f"PoolStep_{i}", (1.1, 0.42, 0.16), (-1.35, -2.35 - i * 0.38, z), material=tile, bevel=0.02)
-    rail = P.M("PoolHandrail", "#C8CDD1", roughness=0.25, metallic=0.9)
+    rail = P.M("PoolHandrail", "#C8CDD1", roughness=0.25, metallic=0.9, family="metal_brushed")
     bu.cylinder("HandrailPostL", 0.025, 0.95, (-1.85, -2.15, 0.47), material=rail, segments=12)
     bu.cylinder("HandrailPostR", 0.025, 0.95, (-0.85, -2.15, 0.47), material=rail, segments=12)
     bu.cylinder("HandrailTop", 0.025, 1.05, (-1.35, -2.15, 0.95), rotation=(0, math.radians(90), 0), material=rail, segments=12)
@@ -58,8 +58,8 @@ def _fence(scene: bpy.types.Scene):
 
 
 def _lounger(name: str, location, rotation_z: float, colour: str = "#F2EEE2"):
-    frame = P.M("LoungerFrame", "#E8E7E2", roughness=0.35, metallic=0.4)
-    cushion = P.M(f"LoungerCushion_{colour}", colour, roughness=0.85, sheen=0.3)
+    frame = P.M("LoungerFrame", "#E8E7E2", roughness=0.35, metallic=0.4, family="metal_brushed")
+    cushion = P.M(f"LoungerCushion_{colour}", colour, roughness=0.85, sheen=0.3, family="fabric")
     parent = bu.new_empty(name, location=location, rotation=(0, 0, rotation_z), size=0.2)
     parts = [
         bu.box(f"{name}_Seat", (0.68, 1.45, 0.08), (0, 0.2, 0.34), material=cushion, bevel=0.03),
@@ -100,7 +100,7 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     P.plant_pot(location=(-3.6, 4.3, 0.004), scale=1.5, pot_colour="#C9B79E", name="PoolPlantA", seed=3)
     P.plant_pot(location=(3.6, 4.6, 0.004), scale=1.35, pot_colour="#B5694B", name="PoolPlantB", seed=8)
     for i, (x, r) in enumerate(((-5.0, 0.45), (5.0, 0.5), (-1.8, 0.4))):
-        bu.sphere(f"PoolBush_{i}", r, (x, 6.9, r * 0.6), material=P.M(f"PoolBush_{i}", ["#5F7A48", "#6F8852", "#4E6B3E"][i], roughness=0.88), segments=14, rings=9, scale=(1.2, 0.9, 0.8))
+        bu.sphere(f"PoolBush_{i}", r, (x, 6.9, r * 0.6), material=P.M(f"PoolBush_{i}", ["#5F7A48", "#6F8852", "#4E6B3E"][i], roughness=0.88, family="leaves"), segments=14, rings=9, scale=(1.2, 0.9, 0.8))
 
     # Timber boundary fence and gum trees behind the pool.
     P.colorbond_fence(scene, x0=-10.0, x1=10.0, y=7.2, height=1.9, colour=P.COLORBOND["shale_grey"], name="PoolBoundaryFence")

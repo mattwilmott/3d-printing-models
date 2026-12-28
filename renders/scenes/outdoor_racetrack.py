@@ -12,8 +12,8 @@ from renders.scripts import blender_utils as bu
 
 
 def _kerb(scene: bpy.types.Scene):
-    red = P.M("KerbRed", "#C9322B", roughness=0.55)
-    white = P.M("KerbWhite", "#EEEDE7", roughness=0.55)
+    red = P.M("KerbRed", "#C9322B", roughness=0.55, family="concrete")
+    white = P.M("KerbWhite", "#EEEDE7", roughness=0.55, family="concrete")
     parts = []
     segments = 12
     for i in range(segments):
@@ -24,7 +24,7 @@ def _kerb(scene: bpy.types.Scene):
 
 def _tyre_wall(name: str, location, count: int = 6, colours=("#C8322B", "#EDEBE4")):
     parent = bu.new_empty(name, location=location, size=0.3)
-    rubber = P.M("TyreWall", "#1B1C1D", roughness=0.9)
+    rubber = P.M("TyreWall", "#1B1C1D", roughness=0.9, family="rubber")
     paint_a = P.M("TyrePaintA", colours[0], roughness=0.7)
     paint_b = P.M("TyrePaintB", colours[1], roughness=0.7)
     for i in range(count):
@@ -38,9 +38,9 @@ def _tyre_wall(name: str, location, count: int = 6, colours=("#C8322B", "#EDEBE4
 
 def _grandstand(location=(0.0, 9.5, 0.0)):
     parent = bu.new_empty("Grandstand", location=location, size=0.5)
-    concrete = P.M("StandConcrete", "#B6B2A9", roughness=0.85)
-    steel = P.M("StandSteel", "#4B5055", roughness=0.4, metallic=0.6)
-    roof_mat = P.M("StandRoof", P.COLORBOND["deep_ocean"], roughness=0.45, metallic=0.4)
+    concrete = P.M("StandConcrete", "#B6B2A9", roughness=0.85, family="concrete")
+    steel = P.M("StandSteel", "#4B5055", roughness=0.4, metallic=0.6, family="metal_brushed")
+    roof_mat = P.M("StandRoof", P.COLORBOND["deep_ocean"], roughness=0.45, metallic=0.4, family="metal_painted")
     crowd_cols = ["#C8322B", "#2A4E6B", "#E4B93F", "#EDEBE4", "#5F7A48", "#D9782D"]
     tiers = 6
     for t in range(tiers):
@@ -53,7 +53,7 @@ def _grandstand(location=(0.0, 9.5, 0.0)):
             x = -9.2 + i * 0.86
             if t < 4 and (i * 7 + t * 3) % 5 in (0, 2):
                 col = crowd_cols[(i + t * 2) % len(crowd_cols)]
-                body = bu.box(f"Spectator_{t}_{i}", (0.32, 0.24, 0.52), (x, y - 0.18, z + 0.47), material=P.M(f"Spectator_{col}", col, roughness=0.85), bevel=0.08)
+                body = bu.box(f"Spectator_{t}_{i}", (0.32, 0.24, 0.52), (x, y - 0.18, z + 0.47), material=P.M(f"Spectator_{col}", col, roughness=0.85, family="fabric"), bevel=0.08)
                 body.parent = parent
                 head = bu.sphere(f"SpectatorHead_{t}_{i}", 0.11, (x, y - 0.18, z + 0.82), material=P.M("Skin", "#D9A57E", roughness=0.8), segments=12, rings=8)
                 head.parent = parent
@@ -70,14 +70,14 @@ def _grandstand(location=(0.0, 9.5, 0.0)):
 
 def _race_control(location=(-12.5, 9.0, 0.0)):
     parent = bu.new_empty("RaceControl", location=location, size=0.5)
-    wall = P.M("ControlCladding", P.COLORBOND["surfmist"], roughness=0.6)
+    wall = P.M("ControlCladding", P.COLORBOND["surfmist"], roughness=0.6, family="metal_painted")
     glass = P.M("ControlGlass", "#3B6D8C", roughness=0.05, metallic=0.3, coat=0.8)
-    roof = P.M("ControlRoof", P.COLORBOND["monument"], roughness=0.5, metallic=0.3)
+    roof = P.M("ControlRoof", P.COLORBOND["monument"], roughness=0.5, metallic=0.3, family="metal_painted")
     parts = [
         bu.box("ControlTower", (3.4, 3.0, 4.6), (0, 0, 2.3), material=wall, bevel=0.04),
         bu.box("ControlGlazing", (3.5, 3.1, 1.2), (0, -0.05, 4.15), material=glass, bevel=0.03),
         bu.box("ControlRoof", (3.9, 3.5, 0.22), (0, 0, 4.85), material=roof, bevel=0.04),
-        bu.cylinder("ControlMast", 0.04, 2.4, (1.2, 0.8, 6.0), material=P.M("MastSteel", "#8E9397", roughness=0.35, metallic=0.8), segments=10),
+        bu.cylinder("ControlMast", 0.04, 2.4, (1.2, 0.8, 6.0), material=P.M("MastSteel", "#8E9397", roughness=0.35, metallic=0.8, family="metal_brushed"), segments=10),
     ]
     for o in parts:
         o.parent = parent
@@ -89,9 +89,9 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     env = P.sun_and_sky(scene, "golden_hour", sun_scale=0.9, sky_scale=1.05)
 
     # Hotmix track surface with painted edge line and pit lane concrete.
-    asphalt = P.bump_material("TrackAsphalt", "#2E3033", roughness=0.78, scale=90.0, strength=0.35, wave=False, noise_detail=5.0, distance=0.006)
+    asphalt = P.bump_material("TrackAsphalt", "#2E3033", roughness=0.78, scale=90.0, strength=0.35, wave=False, noise_detail=5.0, distance=0.006, family="asphalt")
     bu.plane("TrackSurface", (60.0, 18.0), (0.0, 0.0, 0.0), material=asphalt)
-    bu.plane("PitLaneConcrete", (60.0, 4.5), (0.0, -1.2, 0.005), material=P.bump_material("PitConcrete", "#8B8C8A", roughness=0.82, scale=35.0, strength=0.3, wave=False, noise_detail=4.0, distance=0.004))
+    bu.plane("PitLaneConcrete", (60.0, 4.5), (0.0, -1.2, 0.005), material=P.bump_material("PitConcrete", "#8B8C8A", roughness=0.82, scale=35.0, strength=0.3, wave=False, noise_detail=4.0, distance=0.004, family="concrete"))
     # White track edge line and painted pit boxes.
     paint = P.M("TrackPaint", "#EDEBE4", roughness=0.55)
     bu.box("TrackEdgeLine", (60.0, 0.12, 0.008), (0.0, 1.05, 0.008), material=paint)
@@ -105,12 +105,12 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     _kerb(scene)
 
     # Pit wall with timing stand and tyre wall on the inside of the corner.
-    concrete = P.M("PitWallConcrete", "#C6C1B6", roughness=0.78)
+    concrete = P.M("PitWallConcrete", "#C6C1B6", roughness=0.78, family="concrete")
     bu.box("PitWall", (26.0, 0.28, 0.95), (0.0, -0.55, 0.475), material=concrete, bevel=0.02)
-    bu.box("PitWallTop", (26.0, 0.34, 0.1), (0.0, -0.55, 1.0), material=P.M("PitWallCap", P.COLORBOND["deep_ocean"], roughness=0.5, metallic=0.3), bevel=0.02)
+    bu.box("PitWallTop", (26.0, 0.34, 0.1), (0.0, -0.55, 1.0), material=P.M("PitWallCap", P.COLORBOND["deep_ocean"], roughness=0.5, metallic=0.3, family="metal_painted"), bevel=0.02)
     bu.box("PitWallStripe", (26.0, 0.29, 0.12), (0.0, -0.56, 0.62), material=P.M("PitWallStripe", "#C8322B", roughness=0.55))
     # Timing gantry / start lights over the pit lane.
-    steel = P.M("GantrySteel", "#3F4449", roughness=0.4, metallic=0.7)
+    steel = P.M("GantrySteel", "#3F4449", roughness=0.4, metallic=0.7, family="metal_brushed")
     for x in (-2.4, 2.4):
         bu.box(f"GantryPost_{x}", (0.16, 0.16, 4.9), (x, 0.65, 2.45), material=steel, bevel=0.02)
     bu.box("GantryBeam", (5.0, 0.26, 0.3), (0.0, 0.65, 4.7), material=steel, bevel=0.03)
@@ -118,9 +118,9 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
         col = "#C8322B" if i < 3 else "#3A3D40"
         bu.sphere(f"StartLight_{i}", 0.11, (-0.68 + i * 0.34, 0.48, 4.68), material=P.emissive_material(f"StartLight_{i}", col, 5.0 if i < 3 else 0.1), segments=14, rings=8)
     # Pit board with generic team name and race number.
-    board_mat = P.M("PitBoard", "#1F4E3D", roughness=0.55)
+    board_mat = P.M("PitBoard", "#1F4E3D", roughness=0.55, family="plastic_matte")
     bu.box("PitBoard", (2.2, 0.08, 1.1), (1.75, 0.25, 3.65), material=board_mat, bevel=0.03)
-    bu.text_object("PitBoardText", "LAP 24", size=0.34, location=(0.95, 0.16, 3.68), rotation=(math.radians(90), 0, 0), material=P.M("PitBoardText", "#EDEBE4", roughness=0.6))
+    bu.text_object("PitBoardText", "LAP 24", size=0.34, location=(0.95, 0.16, 3.68), rotation=(math.radians(90), 0, 0), material=P.M("PitBoardText", "#EDEBE4", roughness=0.6, family="plastic_matte"))
 
     _tyre_wall("TyreWallCorner", location=(4.6, 2.35, 0.0), count=6)
     _grandstand(location=(0.0, 8.4, 0.0))
@@ -128,8 +128,8 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
 
     # A couple of parked race cars (generic open-wheeler-derived silhouettes) in the pit lane.
     for i, (x, y, col) in enumerate(((-5.6, -2.4, "#C8322B"), (7.2, -2.5, "#E4B93F"))):
-        body = P.M(f"RaceCar_{i}", col, roughness=0.25, metallic=0.25, coat=0.8)
-        carbon = P.M("RaceCarbon", "#1A1C1E", roughness=0.4, metallic=0.2)
+        body = P.M(f"RaceCar_{i}", col, roughness=0.25, metallic=0.25, coat=0.8, family="metal_painted")
+        carbon = P.M("RaceCarbon", "#1A1C1E", roughness=0.4, metallic=0.2, family="plastic_matte")
         bu.box(f"RaceCarBody_{i}", (2.5, 0.7, 0.34), (x, y, 0.42), material=body, bevel=0.1)
         bu.box(f"RaceCarNose_{i}", (1.0, 0.32, 0.16), (x + 1.6, y, 0.28), material=body, bevel=0.05)
         bu.box(f"RaceCarWingF_{i}", (0.34, 1.5, 0.08), (x + 2.2, y, 0.18), material=carbon, bevel=0.02)
@@ -138,12 +138,12 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
         bu.box(f"RaceCarHalo_{i}", (0.12, 0.5, 0.06), (x + 0.25, y, 0.78), material=carbon, bevel=0.02)
         for ax in (x + 1.45, x - 1.25):
             for side in (-0.78, 0.78):
-                bu.cylinder(f"RaceCarWheel_{i}_{ax:.1f}_{side}", 0.34, 0.3, (ax, y + side, 0.34), (math.radians(90), 0, 0), P.M("SlickTyre", "#161718", roughness=0.85), segments=24, bevel=0.05)
+                bu.cylinder(f"RaceCarWheel_{i}_{ax:.1f}_{side}", 0.34, 0.3, (ax, y + side, 0.34), (math.radians(90), 0, 0), P.M("SlickTyre", "#161718", roughness=0.85, family="rubber"), segments=24, bevel=0.05)
 
     # Pit garage facade behind the lane.
-    garage_wall = P.M("PitBuilding", P.COLORBOND["monument"], roughness=0.5, metallic=0.25)
+    garage_wall = P.M("PitBuilding", P.COLORBOND["monument"], roughness=0.5, metallic=0.25, family="metal_painted")
     bu.box("PitBuilding", (30.0, 3.0, 4.2), (0.0, -5.5, 2.1), material=garage_wall, bevel=0.03)
-    bu.box("PitBuildingFascia", (30.0, 0.2, 0.55), (0.0, -3.95, 4.35), material=P.M("PitFascia", P.COLORBOND["surfmist"], roughness=0.5), bevel=0.03)
+    bu.box("PitBuildingFascia", (30.0, 0.2, 0.55), (0.0, -3.95, 4.35), material=P.M("PitFascia", P.COLORBOND["surfmist"], roughness=0.5, family="metal_painted"), bevel=0.03)
     for i in range(5):
         x = -12.0 + i * 6.0
         bu.box(f"PitGarageDoor_{i}", (4.2, 0.08, 3.1), (x, -3.97, 1.6), material=P.M(f"PitDoor_{i}", "#23272B" if i % 2 else "#2E3237", roughness=0.6), bevel=0.03)

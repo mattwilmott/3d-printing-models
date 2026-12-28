@@ -15,7 +15,7 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     P.skirting(scene, 5.2, 4.0)
 
     # Glazed partition wall on the left with frosted stripe and aluminium frame.
-    alu = P.M("AluFrame", "#9DA1A5", roughness=0.35, metallic=0.75)
+    alu = P.M("AluFrame", "#9DA1A5", roughness=0.35, metallic=0.75, family="metal_brushed")
     glass = P.M("PartitionGlass", "#D4E4EC", roughness=0.05, transmission=0.75, alpha=0.3)
     bu.box("PartitionGlass", (0.03, 3.2, 2.2), (-2.55, 0.8, 1.1), material=glass)
     for y in (-0.6, 0.6, 1.8, 2.7):
@@ -24,16 +24,16 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     bu.box("PartitionFrost", (0.035, 3.2, 0.35), (-2.55, 0.8, 1.45), material=P.M("Frost", "#EDF2F4", roughness=0.6, alpha=0.8))
 
     # Carpet tile floor hint: dark grey carpet plane over room floor.
-    bu.plane("Carpet", (5.1, 3.9), location=(0.0, 0.0, 0.005), material=P.bump_material("Carpet", "#4F555C", roughness=0.95, scale=120.0, strength=0.35, distance=0.004))
+    bu.plane("Carpet", (5.1, 3.9), location=(0.0, 0.0, 0.005), material=P.bump_material("Carpet", "#4F555C", roughness=0.95, scale=120.0, strength=0.35, distance=0.004, family="carpet"))
 
     # Bench desk with privacy screen, cable tray and monitor arm.
     top_z = 0.73
-    desk_mat = P.M("OfficeDesk", "#D8D4CB", roughness=0.45, coat=0.2)
-    metal = P.M("OfficeDeskFrame", "#B8BCC0", roughness=0.3, metallic=0.75)
+    desk_mat = P.M("OfficeDesk", "#D8D4CB", roughness=0.45, coat=0.2, family="plastic_matte")
+    metal = P.M("OfficeDeskFrame", "#B8BCC0", roughness=0.3, metallic=0.75, family="plastic_matte")
     bu.box("DeskTop", (2.2, 0.8, 0.035), (0.0, 1.42, top_z - 0.0175), material=desk_mat, bevel=0.01)
     for sx in (-1.0, 1.0):
         bu.box(f"DeskLeg_{sx}", (0.07, 0.68, top_z - 0.035), (sx, 1.42, (top_z - 0.035) / 2), material=metal, bevel=0.008)
-    bu.box("DeskScreen", (2.0, 0.03, 0.42), (0.0, 1.76, top_z + 0.33), material=P.M("DeskScreenFabric", "#6D8FA8", roughness=0.85, sheen=0.3), bevel=0.01)
+    bu.box("DeskScreen", (2.0, 0.03, 0.42), (0.0, 1.76, top_z + 0.33), material=P.M("DeskScreenFabric", "#6D8FA8", roughness=0.85, sheen=0.3, family="fabric"), bevel=0.01)
     bu.box("CableTray", (1.8, 0.3, 0.06), (0.0, 1.5, top_z - 0.12), material=metal)
 
     # Monitor on arm, keyboard, mouse, notebook, takeaway coffee cup, desk phone.
@@ -60,7 +60,7 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     P.light_switch(location=(1.55, 1.99, 1.1), name="LightSwitch_Office")
 
     # Ceiling LED panels + cool daylight through glazing.
-    bu.world_with_colour(scene, colour=(0.35, 0.4, 0.45, 1.0), strength=0.45)
+    P.scene_world(scene, colour=(0.35, 0.4, 0.45, 1.0), strength=0.45, hdri="interior", hdri_strength=0.35)
     bu.area_light("CeilingPanelA", location=(-0.8, 1.0, 2.55), target=(0.0, 1.4, 0.8), energy=240.0, size=1.2, size_y=0.6, color=(0.96, 0.98, 1.0), temperature=5000)
     bu.area_light("CeilingPanelB", location=(0.9, 1.2, 2.55), target=(0.0, 1.4, 0.8), energy=180.0, size=1.2, size_y=0.6, color=(0.96, 0.98, 1.0), temperature=5000)
     bu.area_light("WindowCool", location=(-2.2, 0.8, 1.5), target=(0.0, 1.4, 0.85), energy=220.0, size=2.0, size_y=1.4, color=(0.86, 0.93, 1.0), temperature=6500)

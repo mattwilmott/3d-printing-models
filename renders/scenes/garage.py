@@ -16,11 +16,11 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     width, depth, height = 5.6, 6.0, 2.7
     P.room(scene, width=width, depth=depth, height=height, floor_colour="#8F908C", wall_colour="#D8D5CE", floor_reflect=0.22)
     # Exposed brick/skirt along the walls.
-    bu.box("GarageSkirt", (width, 0.05, 0.35), (0.0, depth / 2.0 - 0.02, 0.175), material=P.M("GarageSkirt", "#B8B2A6", roughness=0.85))
+    bu.box("GarageSkirt", (width, 0.05, 0.35), (0.0, depth / 2.0 - 0.02, 0.175), material=P.M("GarageSkirt", "#B8B2A6", roughness=0.85, family="concrete"))
 
     back_y = depth / 2.0 - 0.01
     # Roller door at the back of the garage shown partially open with daylight outside.
-    door_mat = P.M("ColorbondDoor", P.COLORBOND["surfmist"], roughness=0.4, metallic=0.2)
+    door_mat = P.M("ColorbondDoor", P.COLORBOND["surfmist"], roughness=0.4, metallic=0.2, family="metal_painted")
     for i in range(9):
         bu.box(f"RollerDoorSlat_{i}", (4.6, 0.05, 0.16), (0.0, back_y - 0.02, 0.08 + i * 0.17), material=door_mat, bevel=0.006)
     # Bottom section raised (open) to show the driveway and daylight.
@@ -29,8 +29,8 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     # Workbench along the left wall with pegboard, vice, tools, shelves and storage.
     bench_z = 0.92
     bench_x = -1.75
-    timber = P.bump_material("GarageBenchTop", "#B58B5E", roughness=0.5, scale=10.0, direction="X", strength=0.25, distortion=2.6, noise_detail=4.0, distance=0.003)
-    frame = P.M("GarageBenchFrame", "#3F4448", roughness=0.4, metallic=0.5)
+    timber = P.bump_material("GarageBenchTop", "#B58B5E", roughness=0.5, scale=10.0, direction="X", strength=0.25, distortion=2.6, noise_detail=4.0, distance=0.003, family="wood")
+    frame = P.M("GarageBenchFrame", "#3F4448", roughness=0.4, metallic=0.5, family="metal_painted")
     bu.box("GarageBenchTop", (0.62, 2.6, 0.05), (bench_x, 0.7, bench_z - 0.025), material=timber, bevel=0.012)
     for y in (-0.5, 0.7, 1.9):
         bu.box(f"GarageBenchLeg_{y}", (0.06, 0.06, bench_z - 0.05), (bench_x, y, (bench_z - 0.05) / 2), material=frame, bevel=0.008)
@@ -38,12 +38,12 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     bu.box("GarageBenchShelf", (0.56, 2.5, 0.035), (bench_x, 0.7, 0.24), material=P.M("BenchShelf", "#C9C3B6", roughness=0.6))
     # Shelf storage: plastic crates, paint tins, oil bottles.
     for i, (y, col) in enumerate(((-0.35, "#3F7FB5"), (-0.05, "#D94F3D"), (1.5, "#4E9F6B"), (1.8, "#E4B93F"))):
-        bu.box(f"Crate_{i}", (0.44, 0.28, 0.22), (bench_x, y, 0.365), material=P.M(f"Crate_{col}", col, roughness=0.55), bevel=0.015)
+        bu.box(f"Crate_{i}", (0.44, 0.28, 0.22), (bench_x, y, 0.365), material=P.M(f"Crate_{col}", col, roughness=0.55, family="plastic_matte"), bevel=0.015)
     for i, y in enumerate((0.4, 0.55, 0.68)):
         bu.cylinder(f"PaintTin_{i}", 0.075, 0.16, (bench_x, y, 0.33), material=P.M(f"PaintTin_{i}", ["#D9D2C4", "#B54A32", "#3F4448"][i], roughness=0.35, metallic=0.5), segments=22)
 
     # Pegboard on the back wall above the workbench with tools.
-    bu.box("Pegboard", (0.03, 2.4, 1.2), (bench_x - 0.26, 0.7, 1.55), material=P.M("Pegboard", "#C9B892", roughness=0.8))
+    bu.box("Pegboard", (0.03, 2.4, 1.2), (bench_x - 0.26, 0.7, 1.55), material=P.M("Pegboard", "#C9B892", roughness=0.8, family="wood"))
     tool_steel = P.M("ToolSteel", "#A9B0B5", roughness=0.3, metallic=0.85)
     tool_red = P.M("ToolRed", "#B8402E", roughness=0.45)
     tool_black = P.M("ToolBlack", "#1F2124", roughness=0.6)
@@ -78,7 +78,7 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     for z in (0.2, 0.75, 1.3, 1.85):
         bu.box(f"ShelfTier_{z}", (0.6, 2.1, 0.03), (shel_x, 0.4, z), material=shelf_steel)
     for i, (y, col, w) in enumerate(((-0.3, "#C9B892", 0.42), (0.1, "#3F7FB5", 0.34), (0.9, "#C9B892", 0.46), (1.3, "#B54A32", 0.3))):
-        bu.box(f"StorageBox_{i}", (w, 0.42, 0.3), (shel_x, y, 0.365), material=P.M(f"StorageBox_{i}_{col}", col, roughness=0.7), bevel=0.015)
+        bu.box(f"StorageBox_{i}", (w, 0.42, 0.3), (shel_x, y, 0.365), material=P.M(f"StorageBox_{i}_{col}", col, roughness=0.7, family="plastic_matte"), bevel=0.015)
         bu.box(f"StorageBoxLabel_{i}", (w * 0.5, 0.006, 0.1), (shel_x, y, 0.36), rotation=(0, 0, 0), material=P.M("BoxLabel", "#F1EDE2", roughness=0.8))
     for i, col in enumerate(("#B54A32", "#3F6B5C")):
         bu.box(f"JerryCan_{i}", (0.2, 0.32, 0.44), (shel_x - 0.02, 0.85 + i * 0.42, 0.98), material=P.M(f"Jerry_{col}", col, roughness=0.5), bevel=0.04)
@@ -88,8 +88,8 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
     # Bicycles / surfboard / esky on floor, and a wheelie bin by the door.
     bu.box("Surfboard", (0.55, 0.08, 1.75), (-2.35, 2.3, 0.88), rotation=(0.12, 0, 0.08), material=P.M("Surfboard", "#EFEDE6", roughness=0.25, coat=0.4), bevel=0.04)
     bu.box("SurfboardStripe", (0.1, 0.084, 1.68), (-2.35, 2.3, 0.88), rotation=(0.12, 0, 0.08), material=P.M("SurfStripe", "#2F7DB5", roughness=0.3), bevel=0.02)
-    bu.box("WheelieBin", (0.55, 0.6, 1.0), (-2.15, 2.65, 0.5), material=P.M("BinGreen", "#3F6B5C", roughness=0.55), bevel=0.04)
-    bu.box("WheelieBinLid", (0.6, 0.66, 0.06), (-2.15, 2.65, 1.02), rotation=(math.radians(-4), 0, 0), material=P.M("BinLid", "#2F5247", roughness=0.55), bevel=0.03)
+    bu.box("WheelieBin", (0.55, 0.6, 1.0), (-2.15, 2.65, 0.5), material=P.M("BinGreen", "#3F6B5C", roughness=0.55, family="plastic_matte"), bevel=0.04)
+    bu.box("WheelieBinLid", (0.6, 0.66, 0.06), (-2.15, 2.65, 1.02), rotation=(math.radians(-4), 0, 0), material=P.M("BinLid", "#2F5247", roughness=0.55, family="plastic_matte"), bevel=0.03)
     for x in (-2.35, -1.95):
         bu.cylinder(f"BinWheel_{x}", 0.09, 0.06, (x, 2.35, 0.09), rotation=(math.radians(90), 0, 0), material=P.M("BinWheel", "#1F2124", roughness=0.75), segments=18)
     # Work light, fluorescent tube on the ceiling.
@@ -102,7 +102,7 @@ def build(scene: bpy.types.Scene, params: dict | None = None) -> dict:
 
     P.paving_plane(scene, size=(7.0, 7.0), location=(0.0, 0.0, 0.0), colour="#9A968D", name="GarageFloor", tile=0.8)
 
-    bu.world_with_colour(scene, colour=(0.04, 0.045, 0.05, 1.0), strength=0.55)
+    P.scene_world(scene, colour=(0.04, 0.045, 0.05, 1.0), strength=0.55, hdri="interior", hdri_strength=0.25)
     bu.area_light("GarageKey1", location=(-1.2, 0.0, 2.5), target=(0.0, 1.0, 0.9), energy=200.0, size=1.8, color=(0.92, 0.96, 1.0), temperature=6000)
     bu.area_light("GarageKey2", location=(1.0, 0.2, 2.5), target=(0.0, 1.0, 0.9), energy=160.0, size=1.8, color=(0.92, 0.96, 1.0), temperature=6000)
     bu.area_light("GarageDoorDaylight", location=(0.0, 2.7, 1.2), target=(0.0, 1.0, 1.0), energy=180.0, size=2.4, color=(0.9, 0.95, 1.0), temperature=6200)
